@@ -35,6 +35,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  CartesianGrid,
   XAxis,
   YAxis,
   Tooltip,
@@ -878,7 +879,8 @@ export default function InventoryDashboard() {
                     data={donutData}
                     innerRadius={52}
                     outerRadius={68}
-                    paddingAngle={3}
+                    paddingAngle={4}
+                    cornerRadius={8}
                     dataKey="count"
                     stroke="none"
                   >
@@ -935,39 +937,57 @@ export default function InventoryDashboard() {
           <div className="h-56 w-full flex-1">
             {categoryData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categoryData} margin={{ top: 20, right: 10, left: -20, bottom: 5 }}>
+                <BarChart data={categoryData} margin={{ top: 18, right: 8, left: -16, bottom: 4 }} barCategoryGap="24%">
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
                   <XAxis
                     dataKey="category"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#64748B", fontSize: 11, fontWeight: 500 }}
+                    tick={{ fill: "#94A3B8", fontSize: 11, fontWeight: 500 }}
+                    dy={6}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#94A3B8", fontSize: 10 }}
-                    tickFormatter={(val) => `Rs. ${val}M`}
+                    tick={{ fill: "#94A3B8", fontSize: 10, fontWeight: 500 }}
+                    tickFormatter={(val) => `${val}M`}
                     ticks={[0, 5, 10, 15]}
                   />
                   <Tooltip
-                    cursor={{ fill: "rgba(241, 245, 249, 0.6)" }}
+                    cursor={{ fill: "rgba(99, 102, 241, 0.05)", radius: 12 }}
                     formatter={(value: any) => [`Rs. ${value}M`, "Stock Value"]}
-                    contentStyle={{ borderRadius: "12px", border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}
+                    contentStyle={{
+                      backgroundColor: "rgba(255, 255, 255, 0.96)",
+                      backdropFilter: "blur(12px)",
+                      borderRadius: "14px",
+                      border: "1px solid #E2E8F0",
+                      boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
+                      fontSize: "12px",
+                    }}
                   />
                   <Bar
                     dataKey="value"
-                    radius={[8, 8, 0, 0]}
+                    radius={[12, 12, 12, 12]}
+                    maxBarSize={34}
+                    background={{ fill: "#F4F3FF", radius: 12 }}
                     label={{
                       position: "top",
-                      fill: "#334155",
-                      fontSize: 11,
+                      fill: "#475569",
+                      fontSize: 10,
                       fontWeight: 700,
                       formatter: (v: any) => `${v}M`,
                     }}
                   >
-                    {categoryData.map((entry, index) => (
-                      <Cell key={`bar-${index}`} fill={entry.color} />
-                    ))}
+                    {categoryData.map((entry, index) => {
+                      const maxVal = Math.max(...categoryData.map((c) => Number(c.value) || 0));
+                      const isPeak = Number(entry.value) === maxVal && maxVal > 0;
+                      return (
+                        <Cell
+                          key={`bar-${index}`}
+                          fill={isPeak ? "#8B5CF6" : "#DDD6FE"}
+                        />
+                      );
+                    })}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

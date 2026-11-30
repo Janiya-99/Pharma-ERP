@@ -19,10 +19,10 @@ const config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Fira Sans", "Inter Variable", "Inter", "system-ui", ...fontFamily.sans],
-        fira: ["Fira Sans", "sans-serif"],
+        sans: ["Heebo", "system-ui", ...fontFamily.sans],
+        fira: ["Heebo", "sans-serif"],
         serif: ["Playfair Display", "Georgia", "serif"],
-        display: ["Playfair Display", "Fira Sans", "serif"],
+        display: ["Heebo", "sans-serif"],
       },
       colors: {
         /* ── Ocean-Blue ERP Palette ── */

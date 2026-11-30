@@ -10,6 +10,7 @@ import CompleteReconciliationModal from "./CompleteReconciliationModal";
 import CancelReconciliationModal from "./CancelReconciliationModal";
 import { MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
 import { toast } from "react-hot-toast";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function BankReconciliationDetailsPage() {
   const { id } = useParams();
@@ -42,16 +43,16 @@ export default function BankReconciliationDetailsPage() {
 
   const handleDelete = async () => {
     if (rec.status !== "draft") {
-      alert("Only draft reconciliations can be deleted.");
+      notifyError("Only draft reconciliations can be deleted.");
       return;
     }
-    if (window.confirm("Are you sure you want to delete this draft?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this draft?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteBankReconciliation(id);
         toast.success("Reconciliation draft deleted");
         navigate("/admin/finance/bank-reconciliations");
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

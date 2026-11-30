@@ -14,6 +14,7 @@ import PostStockTransferConfirmModal from "./PostStockTransferConfirmModal";
 import { formatNumber, formatCurrency, formatDate, formatDateTime } from "../../../lib/utils";
 
 import { StockTransfer, ApiResponse } from "../../../types/inventory";
+import { confirmAction } from "../../../utils/alerts";
 
 const StockTransferDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -47,7 +48,7 @@ const StockTransferDetailsPage = () => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this stock transfer draft?")) return;
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this stock transfer draft?", confirmText: "Yes, Continue", variant: "danger" }))) return;
     try {
       await inventoryApi.deleteStockTransfer(id!);
       navigate("/inventory/stock-transfers");

@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { Sparkles, Save, ArrowLeft } from "lucide-react";
 import { PageTitleCard } from "../../../components/common/PageTitleCard";
 import { AiAutoFillModal } from "../../../components/common/AiAutoFillModal";
+import { confirmAction } from "../../../utils/alerts";
 
 export default function BankAccountFormPage() {
   const { id } = useParams();
@@ -91,7 +92,7 @@ export default function BankAccountFormPage() {
     }
 
     if (formData.is_default) {
-      if (!window.confirm("Setting this as default will unset any existing default bank account. Proceed?")) {
+      if (!(await confirmAction({ title: "Confirm Action", text: "Setting this as default will unset any existing default bank account. Proceed?", confirmText: "Yes, Continue", variant: "danger" }))) {
         return;
       }
     }

@@ -14,6 +14,7 @@ import RejectPettyCashModal from "../petty-cash/shared/RejectPettyCashModal";
 import PostPettyCashConfirmModal from "../petty-cash/shared/PostPettyCashConfirmModal";
 import { toast } from "react-hot-toast";
 import { MdVisibility } from "react-icons/md";
+import { confirmAction } from "../../../utils/alerts";
 
 export default function PettyCashReplenishmentsPage() {
   const navigate = useNavigate();
@@ -86,7 +87,7 @@ export default function PettyCashReplenishmentsPage() {
   }, [filters, pagination.page, activeSoftware]);
 
   const handleDelete = async (id: string | number) => {
-    if (window.confirm("Are you sure you want to delete this petty cash replenishment?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this petty cash replenishment?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deletePettyCashReplenishment(id);
         toast.success("Replenishment deleted successfully");

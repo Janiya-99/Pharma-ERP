@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MdCancel } from "react-icons/md";
+import { notifyError } from "../../../utils/alerts";
 
 export default function CancelReconciliationModal({ isOpen, onClose, onCancelRec, isSaving }: { isOpen?: boolean; onClose?: unknown; onCancelRec?: unknown; isSaving?: boolean }) {
   const [remarks, setRemarks] = useState("");
@@ -9,7 +10,7 @@ export default function CancelReconciliationModal({ isOpen, onClose, onCancelRec
   const handleSubmit = (e: any) => {
     e.preventDefault();
     if (!remarks.trim()) {
-      alert("Cancellation remarks are required.");
+      notifyError("Cancellation remarks are required.");
       return;
     }
     onCancelRec(remarks);

@@ -48,6 +48,8 @@ import {
 import { Sheet, SheetContent } from "../ui/sheet";
 import { useSidebarState } from "./AppLayout";
 import { controlCenterNavigation } from "../../config/controlCenterNavigation";
+import { resolveBusinessProfile, humanizeSidebarLabel } from "../../config/businessNavigation";
+import { isRouteVisibleForIndustry, normalizeIndustry } from "../../config/industryNavigation";
 
 type MenuItem = {
   name: string;
@@ -359,6 +361,21 @@ const Sidebar = () => {
       icon: FileText,
       children: [
         {
+          name: "POS Counter",
+          path: "/pos",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
+          name: "Laundry Tracker",
+          path: "/laundry/orders",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
+          name: "Plant Floor Scanner",
+          path: "/laundry/plant-scanner",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
           name: "Sales Orders",
           path: "/invoice-center/sales-orders",
           permission: "invoice_center.sales_order.view",
@@ -647,19 +664,25 @@ const Sidebar = () => {
     ];
   };
 
+  const industryRaw =
+    company?.industry ||
+    (typeof localStorage !== "undefined" ? localStorage.getItem("erp_business_type") : null);
+
   const filterMenusByPermission = (menuList: MenuItem[]): MenuItem[] => {
     return menuList
       .map((item) => {
-        // If it's a leaf node, check permission
+        // If it's a leaf node, check permission & industry visibility
         if (!item.children) {
+          if (item.path && !isRouteVisibleForIndustry(industryRaw, item.path)) return null;
           if (item.permission && !hasPermission(item.permission)) return null;
           return item;
         }
 
         // If it has children, recursively filter them
-        const filteredChildren = item.children.filter((child) => 
-          !child.permission || hasPermission(child.permission)
-        );
+        const filteredChildren = item.children.filter((child) => {
+          if (child.path && !isRouteVisibleForIndustry(industryRaw, child.path)) return false;
+          return !child.permission || hasPermission(child.permission);
+        });
 
         if (filteredChildren.length === 0) {
           // Hide parent if all children are restricted and it doesn't have a path
@@ -671,7 +694,17 @@ const Sidebar = () => {
       .filter(Boolean) as MenuItem[];
   };
 
-  const menus = filterMenusByPermission(getMenus());
+  const businessProfile = resolveBusinessProfile(industryRaw);
+
+  const rawMenus = filterMenusByPermission(getMenus());
+  const menus = rawMenus.map((item) => ({
+    ...item,
+    name: humanizeSidebarLabel(item.name, businessProfile, item.children?.length ? "group" : "item"),
+    children: item.children?.map((child) => ({
+      ...child,
+      name: humanizeSidebarLabel(child.name, businessProfile, "item"),
+    })),
+  }));
   const isPathActive = (path?: string) => {
     if (!path) return false;
     if (location.pathname === path) return true;
@@ -901,7 +934,7 @@ const Sidebar = () => {
                 {company?.company_name || "Pharma ERP"}
               </p>
               <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6B7280]">
-                {currentModuleName || activeSoftware?.software_name || "Platform"}
+                {businessProfile.moduleLabels[currentModuleCode] || currentModuleName || activeSoftware?.software_name || "Platform"}
               </p>
             </div>
             {isMobile ? (
@@ -968,8 +1001,8 @@ const Sidebar = () => {
         )}
       </nav>
 
-      {/* Regulatory Scope Selector (as featured in Compliance reference screenshot) */}
-      {(isMobile || effectiveExpanded) && (
+      {/* Regulatory Scope Selector (Pharmacy / NMRA only) */}
+      {(isMobile || effectiveExpanded) && normalizeIndustry(industryRaw) === "pharmacy" && (
         <div className="mx-3 mb-2 p-2 rounded-xl border border-slate-200/80 bg-slate-50/70 backdrop-blur-xs flex flex-col gap-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Regulatory Scope

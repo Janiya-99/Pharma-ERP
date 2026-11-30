@@ -12,6 +12,7 @@ import ApproveJournalModal from "./ApproveJournalModal";
 import RejectJournalModal from "./RejectJournalModal";
 import PostJournalConfirmModal from "./PostJournalConfirmModal";
 import ReverseJournalModal from "./ReverseJournalModal";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function JournalEntryDetailsPage() {
   const { id } = useParams();
@@ -51,12 +52,12 @@ export default function JournalEntryDetailsPage() {
     if (action === "edit") {
       navigate(`/admin/finance/journal-entries/${jnl.id}/edit`);
     } else if (action === "delete") {
-      if (window.confirm("Are you sure you want to delete this journal entry?")) {
+      if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this journal entry?", confirmText: "Yes, Continue", variant: "danger" }))) {
         try {
           await financeApi.deleteJournalEntry(jnl.id);
           navigate("/admin/finance/journal-entries");
         } catch (err) {
-          alert("Failed to delete: " + (err.response?.data?.message || err.message));
+          notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
         }
       }
     } else {

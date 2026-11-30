@@ -1,5 +1,6 @@
 import { MdAdd, MdDelete, MdClear } from "react-icons/md";
 import JournalLineAccountSelect from "../../../components/finance/JournalLineAccountSelect";
+import { notifyError } from "../../utils/alerts";
 
 export default function VoucherLinesTable({ lines, setLines, disabled }: { lines?: unknown; setLines?: unknown; disabled?: unknown }) {
   const addLine = () => {
@@ -8,7 +9,7 @@ export default function VoucherLinesTable({ lines, setLines, disabled }: { lines
 
   const removeLine = (index: unknown) => {
     if (lines.length <= 1) {
-      alert("A voucher must have at least 1 line.");
+      notifyError("A voucher must have at least 1 line.");
       return;
     }
     const newLines = [...lines];

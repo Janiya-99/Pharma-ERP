@@ -13,6 +13,7 @@ import SubmitGRNModal from "./SubmitGRNModal";
 import ApproveGRNModal from "./ApproveGRNModal";
 import RejectGRNModal from "./RejectGRNModal";
 import PostGRNConfirmModal from "./PostGRNConfirmModal";
+import { confirmAction } from "../../../utils/alerts";
 
 const GRNDetailsPage = () => {
   const { id } = useParams();
@@ -47,7 +48,7 @@ const GRNDetailsPage = () => {
   };
 
   const handleDelete = async (grnData: any) => {
-    if (window.confirm("Are you sure you want to delete this GRN?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this GRN?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteGRN(grnData.id);
         toast.success("GRN deleted successfully");

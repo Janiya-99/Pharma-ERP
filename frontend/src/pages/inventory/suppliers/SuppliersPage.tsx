@@ -6,6 +6,7 @@ import PermissionGuard from "../../../auth/PermissionGuard";
 import { useAuth } from "../../../auth/AuthContext";
 import { inventoryApi } from "../../../api/inventoryApi";
 import SupplierFormModal from "./SupplierFormModal";
+import { confirmAction } from "../../../utils/alerts";
 
 const SuppliersPage = () => {
   const { hasPermission } = useAuth();
@@ -52,7 +53,7 @@ const SuppliersPage = () => {
   };
 
   const handleDelete = async (row: unknown) => {
-    if (window.confirm("Are you sure you want to delete this record?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this record?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteSupplier(row.id);
         toast.success("Record deleted successfully");

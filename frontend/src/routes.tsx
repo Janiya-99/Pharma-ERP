@@ -94,6 +94,11 @@ const CustomerReceiptDetailsPage = lazy(() => import("pages/invoice-center/custo
 const InvoiceCenterFinanceSettingsPage = lazy(() => import("pages/invoice-center/finance-settings/InvoiceCenterFinanceSettingsPage"));
 const InvoiceCenterFinancePostingPage = lazy(() => import("pages/invoice-center/finance-posting/InvoiceCenterFinancePostingPage"));
 
+// Laundry & Kova POS
+const KovaPosPage = lazy(() => import("views/admin/laundry/KovaPosPage"));
+const LaundryOrdersPage = lazy(() => import("views/admin/laundry/LaundryOrdersPage"));
+const PlantScannerPage = lazy(() => import("views/admin/laundry/PlantScannerPage"));
+
 // Compliance Center
 const ComplianceDashboard = lazy(() => import("views/admin/compliance/ComplianceDashboard"));
 const LicenseDocumentsPage = lazy(() => import("views/admin/compliance/LicenseDocumentsPage"));
@@ -292,6 +297,9 @@ const routes: ERPRoute[] = [
     secondary: true,
     children: [
       { name: "Dashboard", path: "invoice-center/dashboard", component: <InvoiceDashboard /> },
+      { name: "POS Counter", path: "pos", component: <KovaPosPage /> },
+      { name: "Laundry Tracker", path: "laundry/orders", component: <LaundryOrdersPage /> },
+      { name: "Plant Floor Scanner", path: "laundry/plant-scanner", component: <PlantScannerPage /> },
       { name: "Sales Orders", path: "invoice-center/sales-orders", component: <SalesOrdersPage /> },
       { name: "Invoices", path: "invoice-center/invoices", component: <InvoicesPage /> },
       { name: "Credit Notes", path: "invoice-center/credit-notes", component: <CreditNotesPage /> },

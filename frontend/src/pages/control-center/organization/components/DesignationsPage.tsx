@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ERPListPage } from "components/erp/ERPListPage";
 import { ERPFormModal, FormField } from "components/erp/ERPFormModal";
 import api from "lib/api";
+import { notifyError } from "../../../../utils/alerts";
 
 const fields: FormField[] = [
   { key: "name", label: "Designation Name", type: "text", required: true, placeholder: "e.g. Sales Executive" },
@@ -48,7 +49,7 @@ export default function DesignationsPage() {
       setShowForm(false);
     } catch (err) {
       console.error("Failed to save designation", err);
-      alert("Failed to save designation. Please try again.");
+      notifyError("Failed to save designation. Please try again.");
     } finally {
       setSaving(false);
     }

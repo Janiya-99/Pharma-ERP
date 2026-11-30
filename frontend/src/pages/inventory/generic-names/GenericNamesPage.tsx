@@ -6,6 +6,7 @@ import PermissionGuard from "../../../auth/PermissionGuard";
 import { useAuth } from "../../../auth/AuthContext";
 import { inventoryApi } from "../../../api/inventoryApi";
 import GenericNameFormModal from "./GenericNameFormModal";
+import { confirmAction } from "../../../utils/alerts";
 
 const GenericNamesPage = () => {
   const { hasPermission } = useAuth();
@@ -52,7 +53,7 @@ const GenericNamesPage = () => {
   };
 
   const handleDelete = async (row: unknown) => {
-    if (window.confirm("Are you sure you want to delete this record?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this record?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteGenericName(row.id);
         toast.success("Record deleted successfully");

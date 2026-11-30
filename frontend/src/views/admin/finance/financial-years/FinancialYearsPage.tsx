@@ -7,6 +7,7 @@ import { Button } from "components/ui/button";
 import { Plus } from "lucide-react";
 import FinancialYearFormModal from "./FinancialYearFormModal";
 import { toast } from "react-hot-toast";
+import { confirmAction } from "../../../../utils/alerts";
 
 export default function FinancialYearsPage() {
   const [data, setData] = useState([]);
@@ -56,7 +57,7 @@ export default function FinancialYearsPage() {
 
   const handleCloseYear = async (record: any) => {
     if (record.is_closed) return;
-    if (window.confirm(`Are you sure you want to close financial year ${record.year_name}? This action cannot be undone.`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to close financial year ${record.year_name}? This action cannot be undone.`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         const res = await financeApi.closeFinancialYear(record.id);
         if (res.data.success) {

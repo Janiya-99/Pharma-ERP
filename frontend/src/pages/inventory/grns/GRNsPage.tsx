@@ -9,6 +9,7 @@ import { inventoryApi } from "../../../api/inventoryApi";
 import GRNStatusBadge from "../../../components/inventory/GRNStatusBadge";
 import GRNPostedStatusBadge from "../../../components/inventory/GRNPostedStatusBadge";
 import { formatCurrency, formatNumber, formatDate } from "../../../lib/utils";
+import { confirmAction } from "../../../utils/alerts";
 
 const GRNsPage = () => {
   const { hasPermission } = useAuth();
@@ -73,7 +74,7 @@ const GRNsPage = () => {
       return;
     }
 
-    if (window.confirm("Are you sure you want to delete this GRN?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this GRN?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteGRN(row.id);
         toast.success("GRN deleted successfully");

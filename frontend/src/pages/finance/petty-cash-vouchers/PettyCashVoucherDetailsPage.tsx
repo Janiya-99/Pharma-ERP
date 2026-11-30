@@ -16,6 +16,7 @@ import SubmitPettyCashModal from "../petty-cash/shared/SubmitPettyCashModal";
 import ApprovePettyCashModal from "../petty-cash/shared/ApprovePettyCashModal";
 import RejectPettyCashModal from "../petty-cash/shared/RejectPettyCashModal";
 import PostPettyCashConfirmModal from "../petty-cash/shared/PostPettyCashConfirmModal";
+import { confirmAction } from "../../../utils/alerts";
 
 export default function PettyCashVoucherDetailsPage() {
   const { id } = useParams();
@@ -52,7 +53,7 @@ export default function PettyCashVoucherDetailsPage() {
   }, [id, activeSoftware]);
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this petty cash voucher?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this petty cash voucher?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deletePettyCashVoucher(id);
         toast.success("Voucher deleted successfully");

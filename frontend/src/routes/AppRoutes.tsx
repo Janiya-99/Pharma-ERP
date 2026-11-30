@@ -139,6 +139,9 @@ const GRNDetailsPage = lazy(() => import("../pages/inventory/grns/GRNDetailsPage
 
 // Invoice Center Pages
 const InvoiceCenterDashboard = lazy(() => import("../pages/invoice-center/dashboard/InvoiceCenterDashboard"));
+const KovaPosPage = lazy(() => import("../views/admin/laundry/KovaPosPage"));
+const LaundryOrdersPage = lazy(() => import("../views/admin/laundry/LaundryOrdersPage"));
+const PlantScannerPage = lazy(() => import("../views/admin/laundry/PlantScannerPage"));
 const CustomerCategoriesPage = lazy(() => import("../pages/invoice-center/customer-categories/CustomerCategoriesPage"));
 const CustomersPage = lazy(() => import("../pages/invoice-center/customers/CustomersPage"));
 const CustomerFormPage = lazy(() => import("../pages/invoice-center/customers/CustomerFormPage"));
@@ -253,6 +256,7 @@ const AppRoutes = () => {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/modules" element={<ModuleSelectionPage />} />
+        <Route path="/pos" element={<KovaPosPage />} />
 
         <Route element={<AppLayout />}>
           {/* Engineering Support Ticket Desk & Live Chat */}
@@ -925,6 +929,14 @@ const AppRoutes = () => {
           <Route
             path="/invoice-center/customers/:id/edit"
             element={<CustomerFormPage />}
+          />
+          <Route
+            path="/laundry/orders"
+            element={<LaundryOrdersPage />}
+          />
+          <Route
+            path="/laundry/plant-scanner"
+            element={<PlantScannerPage />}
           />
           <Route
             path="/invoice-center/sales-orders"

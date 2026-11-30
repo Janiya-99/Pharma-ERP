@@ -1,11 +1,18 @@
 import type { InvoicePrintFormat } from "../../../types/invoice-center";
 import { documentTypes } from "./printFormatDefaults";
+import {
+  type CanvasSchema,
+  buildDocumentMergeContext,
+  mergeTemplateVariables,
+} from "./PrintCanvasTypes";
+import { QrCode, Sparkles } from "lucide-react";
 
 type Props = {
   format: InvoicePrintFormat;
   zoom?: number;
   company?: Record<string, any> | null;
   branch?: Record<string, any> | null;
+  invoiceDoc?: any | null;
 };
 
 const sampleLines: Record<string, Record<string, string>> = {
@@ -74,6 +81,7 @@ export function PrintFormatLayoutPreview({
   zoom = 82,
   company,
   branch,
+  invoiceDoc,
 }: Props) {
   const visibleFields = [...(format.fields || [])]
     .filter((field) => field.is_visible)
@@ -84,6 +92,164 @@ export function PrintFormatLayoutPreview({
     company?.legal_name ||
     company?.name ||
     "Your Company";
+
+  if (format.canvas_schema) {
+    try {
+      const schema = JSON.parse(format.canvas_schema) as CanvasSchema;
+      const MM_TO_PX = 3.7795275591;
+      const scale = zoom / 100;
+      const page = schema.pages?.[0];
+      const { mergeData, lineItems } = buildDocumentMergeContext(
+        invoiceDoc || null,
+        company,
+        branch
+      );
+      if (page) {
+        return (
+          <div className="flex justify-center overflow-auto py-4">
+            <div
+              style={{
+                width: schema.page_width_mm * MM_TO_PX * scale,
+                height: schema.page_height_mm * MM_TO_PX * scale,
+              }}
+              className="relative bg-white shadow-xl border border-slate-200 shrink-0"
+            >
+              <div
+                style={{
+                  width: schema.page_width_mm * MM_TO_PX,
+                  height: schema.page_height_mm * MM_TO_PX,
+                  transform: `scale(${scale})`,
+                  transformOrigin: "top left",
+                }}
+                className="relative overflow-hidden"
+              >
+                {page.blocks.map((block) => (
+                  <div
+                    key={block.id}
+                    style={{
+                      position: "absolute",
+                      left: block.x_mm * MM_TO_PX,
+                      top: block.y_mm * MM_TO_PX,
+                      width: block.width_mm * MM_TO_PX,
+                      height: block.height_mm * MM_TO_PX,
+                      zIndex: block.z_index,
+                      fontFamily: block.style.font_family,
+                      fontSize: `${block.style.font_size_pt}pt`,
+                      fontWeight: block.style.font_weight,
+                      textAlign: block.style.text_align,
+                      color: block.style.color,
+                      backgroundColor: block.style.background_color,
+                      borderWidth: `${block.style.border_width_px}px`,
+                      borderStyle: block.style.border_width_px > 0 ? "solid" : "none",
+                      borderColor: block.style.border_color,
+                      borderRadius: `${block.style.border_radius_px}px`,
+                      padding: `${block.style.padding_mm * MM_TO_PX}px`,
+                      lineHeight: block.style.line_height,
+                      opacity: block.style.opacity,
+                    }}
+                  >
+                    {block.type === "rich_text" && (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: mergeTemplateVariables(block.content, mergeData),
+                        }}
+                      />
+                    )}
+                    {block.type === "image_logo" && (
+                      <div className="w-full h-full flex items-center justify-center font-bold text-xs">
+                        <Sparkles className="h-4 w-4 mr-1" />
+                        <span>{block.content}</span>
+                      </div>
+                    )}
+                    {block.type === "qr_code" && (
+                      <div className="w-full h-full flex flex-col items-center justify-center gap-1">
+                        <QrCode className="h-10 w-10 text-slate-800" />
+                        <span className="text-[8px] font-mono">
+                          {mergeTemplateVariables(block.content, mergeData)}
+                        </span>
+                      </div>
+                    )}
+                    {block.type === "signature_box" && (
+                      <div className="w-full h-full flex flex-col justify-end items-center pb-1">
+                        <div className="w-4/5 border-t border-slate-500 pt-1 text-center text-[9pt] font-semibold">
+                          {block.content}
+                        </div>
+                      </div>
+                    )}
+                    {block.type === "key_value_grid" && (
+                      <div className="w-full h-full flex flex-col justify-center gap-1 text-[8.5pt]">
+                        {mergeTemplateVariables(block.content, mergeData)
+                          .split("\n")
+                          .map((row, idx) => {
+                            const [k, v] = row.split("|");
+                            return (
+                              <div key={idx} className="flex justify-between gap-2">
+                                <span className="font-semibold text-slate-500">{k}</span>
+                                <span className="font-medium text-slate-900">{v}</span>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    )}
+                    {block.type === "data_table" && (
+                      <table className="w-full border-collapse text-[8.5pt]">
+                        <thead>
+                          <tr
+                            style={{
+                              backgroundColor: format.primary_color || "#4F46E5",
+                              color: "#ffffff",
+                            }}
+                          >
+                            {(block.columns || []).map((col) => (
+                              <th
+                                key={col.field}
+                                style={{ width: `${col.width_percent}%`, textAlign: col.align }}
+                                className="px-2 py-1.5 font-semibold"
+                              >
+                                {col.label}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(lineItems.length > 0
+                            ? lineItems
+                            : [
+                                {
+                                  line_no: "—",
+                                  product_name: "No created invoice lines available",
+                                  quantity: "0",
+                                  unit_price: "0.00",
+                                  line_total: "0.00",
+                                },
+                              ]
+                          ).map((row, idx) => (
+                            <tr key={idx} className="border-b border-slate-200">
+                              {(block.columns || []).map((col) => (
+                                <td
+                                  key={col.field}
+                                  style={{ textAlign: col.align }}
+                                  className="px-2 py-1.5 text-slate-700"
+                                >
+                                  {(row as any)[col.field] || "—"}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      }
+    } catch {
+      // fallback to standard layout preview
+    }
+  }
   const companyInitials = companyName
     .split(" ")
     .filter(Boolean)

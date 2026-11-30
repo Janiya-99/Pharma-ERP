@@ -6,6 +6,7 @@ import BankAccountBadge from "../../../components/finance/BankAccountBadge";
 import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import { MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
 import { toast } from "react-hot-toast";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function BankAccountDetailsPage() {
   const { id } = useParams();
@@ -77,13 +78,13 @@ export default function BankAccountDetailsPage() {
   }, [id]);
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this bank account?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this bank account?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteBankAccount(id);
         toast.success("Bank account deleted successfully");
         navigate("/admin/finance/bank-accounts");
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

@@ -16,6 +16,7 @@ import RejectStockAdjustmentModal from "./RejectStockAdjustmentModal";
 import PostStockAdjustmentConfirmModal from "./PostStockAdjustmentConfirmModal";
 import VarianceQuantityBadge from "../../../components/inventory/VarianceQuantityBadge";
 import AdjustmentDirectionBadge from "../../../components/inventory/AdjustmentDirectionBadge";
+import { confirmAction } from "../../../utils/alerts";
 
 const StockAdjustmentDetailsPage = () => {
   const { id } = useParams();
@@ -57,7 +58,7 @@ const StockAdjustmentDetailsPage = () => {
   };
 
   const handleDelete = async () => {
-    if (window.confirm(`Are you sure you want to delete adjustment ${adjustment?.adjustment_number}?`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete adjustment ${adjustment?.adjustment_number}?`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteStockAdjustment(adjustment.id);
         toast.success("Adjustment deleted successfully");

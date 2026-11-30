@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { inventoryApi } from "@/api/inventoryApi";
+import { normalizeIndustry } from "@/config/industryNavigation";
 import { useAuth } from "@/auth/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -73,6 +74,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { confirmAction } from "../../utils/alerts";
 
 type ApiRecord = Record<string, any>;
 type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
@@ -382,18 +384,47 @@ function InventoryPage({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { company, user } = useAuth();
+  const industryKey = normalizeIndustry(company?.industry || user?.industry);
+  const moduleMeta =
+    industryKey === "laundry"
+      ? {
+          tag: "Laundry & Plant Logistics",
+          quoteText:
+            "End-to-end garment tagging, plant station tracking, QC gates, and rack pickup.",
+          quoteAuthor: "Laundry Operations Control",
+        }
+      : industryKey === "retail"
+      ? {
+          tag: "Store & Stock Management",
+          quoteText: "Real-time SKU pricing, stock transfers, and counter replenishment.",
+          quoteAuthor: "Retail Operations",
+        }
+      : industryKey === "manufacturing"
+      ? {
+          tag: "Plant & Materials Management",
+          quoteText: "Raw material traceability, lot tracking, and production store control.",
+          quoteAuthor: "Manufacturing Operations",
+        }
+      : {
+          tag: "Pharmaceutical Supply Chain & Inventory",
+          quoteText:
+            "Strict batch traceability, cold-chain temperature monitoring, and FEFO inventory rotation.",
+          quoteAuthor: "Good Distribution Practices (GDP / NMRA)",
+        };
+
   return (
     <div className="w-full text-slate-900 animate-in fade-in-50 duration-300">
       <div className="flex w-full flex-col gap-5">
         <PageTitleCard
           title={title}
           description={description}
-          moduleTag="Pharmaceutical Supply Chain & Inventory"
+          moduleTag={moduleMeta.tag}
           icon={Icon}
           accent="indigo"
           quote={{
-            text: "Strict batch traceability, cold-chain temperature monitoring, and FEFO inventory rotation.",
-            author: "Good Distribution Practices (GDP / NMRA)"
+            text: moduleMeta.quoteText,
+            author: moduleMeta.quoteAuthor,
           }}
           actions={actions}
         />
@@ -517,7 +548,7 @@ function DataGrid({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
       {/* Top animated linear progress bar during background loading / filter updates */}
       {loading && (
         <div className="absolute top-0 inset-x-0 h-0.5 bg-slate-100 overflow-hidden z-20">
@@ -1280,7 +1311,7 @@ function BackendCrudPage({
 
   const deactivateRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => deactivate(id), `${nameOf(row)} deactivated`, refresh);
   };
 
@@ -1404,7 +1435,7 @@ export function ProductSetupPage() {
 
   const deactivateSetup = async (config: SetupConfig, row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => config.deactivate(id), `${config.singular} deactivated`, list.refresh);
   };
 
@@ -1540,24 +1571,77 @@ export function SuppliersPage() {
 }
 
 export function ProductsPage() {
+  const { company, user } = useAuth();
+  const industryKey = normalizeIndustry(company?.industry || user?.industry);
+  const isLaundry = industryKey === "laundry";
+  const isPharma = industryKey === "pharmacy";
   const context = useInventoryContext();
   const { refs, refresh: refreshRefs } = useReferenceData();
   const list = useBackendList(inventoryApi.getProducts, { company_id: context.companyId, limit: 1000 }, !!context.companyId);
+
   const fields: FieldConfig[] = [
-    { name: "product_code", label: "Product Code", required: true },
-    { name: "product_name", label: "Product Name", required: true },
-    { name: "generic_name_id", label: "Generic Name", type: "select", options: makeOptions(refs.genericNames, ["generic_name"]) },
+    { name: "product_code", label: isLaundry ? "Service / Item Code" : "Product Code", required: true },
+    { name: "product_name", label: isLaundry ? "Service / Item Name" : "Product Name", required: true },
+    ...(isPharma
+      ? [{ name: "generic_name_id", label: "Generic Name", type: "select" as const, options: makeOptions(refs.genericNames, ["generic_name"]) }]
+      : []),
     { name: "product_category_id", label: "Category", type: "select", required: true, options: makeOptions(refs.categories, ["category_name"]) },
-    { name: "dosage_form_id", label: "Dosage Form", type: "select", options: makeOptions(refs.dosageForms, ["dosage_form_name"]) },
-    { name: "base_unit_id", label: "Unit", type: "select", required: true, options: makeOptions(refs.units, ["unit_name"]) },
-    { name: "manufacturer_id", label: "Manufacturer", type: "select", options: makeOptions(refs.manufacturers, ["manufacturer_name"]) },
+    ...(isPharma
+      ? [{ name: "dosage_form_id", label: "Dosage Form", type: "select" as const, options: makeOptions(refs.dosageForms, ["dosage_form_name"]) }]
+      : []),
+    { name: "base_unit_id", label: isLaundry ? "Pricing Unit (PCS / KG / SQFT)" : "Unit", type: "select", required: true, options: makeOptions(refs.units, ["unit_name"]) },
+    ...(isPharma
+      ? [{ name: "manufacturer_id", label: "Manufacturer", type: "select" as const, options: makeOptions(refs.manufacturers, ["manufacturer_name"]) }]
+      : []),
     { name: "barcode", label: "Barcode" },
-    { name: "strength", label: "Strength", placeholder: "e.g. 500 mg, 250 mg/5 ml" },
-    { name: "pack_size", label: "Pack Size", placeholder: "e.g. 10 tablets, 100 ml" },
-    { name: "product_type", label: "Product Type", type: "select", required: true, options: [{ label: "Medicine", value: "medicine" }, { label: "Medical Device", value: "medical_device" }, { label: "Other", value: "other" }] },
-    { name: "requires_batch_tracking", label: "Batch Tracking Required", type: "switch" },
-    { name: "requires_expiry_tracking", label: "Expiry Tracking Required", type: "switch" },
-    { name: "storage_condition", label: "Storage Condition", type: "select", options: [{ label: "Room Temperature", value: "room_temperature" }, { label: "Cold Storage", value: "cold_storage" }, { label: "Controlled", value: "controlled" }] },
+    ...(isPharma
+      ? [
+          { name: "strength", label: "Strength", placeholder: "e.g. 500 mg, 250 mg/5 ml" },
+          { name: "pack_size", label: "Pack Size", placeholder: "e.g. 10 tablets, 100 ml" },
+        ]
+      : []),
+    {
+      name: "product_type",
+      label: isLaundry ? "Service / Supply Type" : "Product Type",
+      type: "select",
+      required: true,
+      options: isLaundry
+        ? [
+            { label: "Laundry / Dry-Clean Service", value: "laundry_service" },
+            { label: "Detergent / Solvent", value: "chemical" },
+            { label: "Packaging / Hanger", value: "packaging" },
+            { label: "Other", value: "other" },
+          ]
+        : isPharma
+        ? [
+            { label: "Medicine", value: "medicine" },
+            { label: "Medical Device", value: "medical_device" },
+            { label: "Other", value: "other" },
+          ]
+        : [
+            { label: "Standard Item", value: "standard" },
+            { label: "Service", value: "service" },
+            { label: "Other", value: "other" },
+          ],
+    },
+    { name: "requires_batch_tracking", label: isLaundry ? "Garment Tag Tracking" : "Batch Tracking Required", type: "switch" },
+    ...(isPharma ? [{ name: "requires_expiry_tracking", label: "Expiry Tracking Required", type: "switch" as const }] : []),
+    {
+      name: "storage_condition",
+      label: isLaundry ? "Care / Handling Rule" : "Storage Condition",
+      type: "select",
+      options: isLaundry
+        ? [
+            { label: "Standard Wash / Press", value: "normal" },
+            { label: "Delicate / Cold Care", value: "cold_storage" },
+            { label: "Special Hydrocarbon Solvent", value: "controlled" },
+          ]
+        : [
+            { label: "Room Temperature", value: "room_temperature" },
+            { label: "Cold Storage", value: "cold_storage" },
+            { label: "Controlled", value: "controlled" },
+          ],
+    },
     { name: "reorder_level", label: "Reorder Level", type: "number" },
     { name: "reorder_quantity", label: "Reorder Quantity", type: "number" },
     { name: "status", label: "Status", type: "select", required: true, options: statusOptions },
@@ -1573,10 +1657,10 @@ export function ProductsPage() {
     barcode: "",
     strength: "",
     pack_size: "",
-    product_type: "medicine",
+    product_type: isLaundry ? "laundry_service" : isPharma ? "medicine" : "standard",
     requires_batch_tracking: true,
-    requires_expiry_tracking: true,
-    storage_condition: "room_temperature",
+    requires_expiry_tracking: isPharma,
+    storage_condition: isLaundry ? "normal" : "room_temperature",
     reorder_level: 0,
     reorder_quantity: 0,
     status: "active",
@@ -1584,8 +1668,14 @@ export function ProductsPage() {
 
   return (
     <BackendCrudPage
-      title="Products"
-      description="Manage product master records, pharma details, stock rules, and pricing."
+      title={isLaundry ? "Services & Supplies" : isPharma ? "Products" : "Catalog & Items"}
+      description={
+        isLaundry
+          ? "Manage laundry services (per piece, kg, sq.ft), care rules, and chemical supplies."
+          : isPharma
+          ? "Manage product master records, pharma details, stock rules, and pricing."
+          : "Manage item master records, pricing units, stock rules, and categories."
+      }
       icon={Package}
       rows={list.rows}
       loading={list.loading}
@@ -1596,12 +1686,12 @@ export function ProductsPage() {
       }}
       fields={fields}
       columns={[
-        { header: "Product Code", render: (row) => valueOf(row, ["product_code"]) },
-        { header: "Product Name", render: (row) => valueOf(row, ["product_name"]) },
-        { header: "Generic Name", render: (row) => valueOf(row, ["generic_name.generic_name", "generic_name"]) },
+        { header: isLaundry ? "Service Code" : "Product Code", render: (row) => valueOf(row, ["product_code"]) },
+        { header: isLaundry ? "Service / Item Name" : "Product Name", render: (row) => valueOf(row, ["product_name"]) },
+        ...(isPharma ? [{ header: "Generic Name", render: (row: any) => valueOf(row, ["generic_name.generic_name", "generic_name"]) }] : []),
         { header: "Category", render: (row) => valueOf(row, ["product_category.category_name", "category.category_name", "category_name"]) },
         { header: "Unit", render: (row) => valueOf(row, ["base_unit.unit_name", "unit.unit_name", "unit_name"]) },
-        { header: "Manufacturer", render: (row) => valueOf(row, ["manufacturer.manufacturer_name", "manufacturer_name"]) },
+        ...(isPharma ? [{ header: "Manufacturer", render: (row: any) => valueOf(row, ["manufacturer.manufacturer_name", "manufacturer_name"]) }] : []),
         { header: "Status", render: (row) => <StatusBadge status={row.status} /> },
       ]}
       defaults={defaults}
@@ -1625,7 +1715,7 @@ export function ProductsPage() {
       get={inventoryApi.getProductById}
       deactivate={inventoryApi.deactivateProduct}
       permissionContext={context}
-      addLabel="Add Product"
+      addLabel={isLaundry ? "Add Service / Supply" : "Add Product"}
       uniqueField="product_code"
       createPermission="inventory.product.create"
       updatePermission="inventory.product.update"
@@ -1706,13 +1796,13 @@ export function ProductBatchesPage() {
 
   const holdBatch = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Hold batch ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Hold Batch?", text: `Hold batch ${nameOf(row)}?`, confirmText: "Yes, Hold Batch", variant: "warning" }))) return;
     await runBackendAction(() => inventoryApi.holdProductBatch(id, { block_reason: "Held from inventory module" }), "Batch held", list.refresh);
   };
 
   const releaseBatch = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Release batch ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Release Batch?", text: `Release batch ${nameOf(row)}?`, confirmText: "Yes, Release Batch", variant: "primary" }))) return;
     await runBackendAction(() => inventoryApi.releaseProductBatch(id), "Batch released", list.refresh);
   };
 
@@ -1816,7 +1906,7 @@ export function WarehousesAndLocationsPage() {
 
   const deleteWarehouse = async (warehouse: ApiRecord) => {
     const id = getId(warehouse);
-    if (!id || !window.confirm(`Delete ${nameOf(warehouse)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Delete Warehouse?", text: `Delete ${nameOf(warehouse)}?`, confirmText: "Yes, Delete", variant: "danger" }))) return;
     const deletedSelected = String(id) === String(getId(selected || {}));
     await runBackendAction(async () => {
       await inventoryApi.deactivateWarehouse(id);
@@ -2082,7 +2172,7 @@ function LocationManager({
 
   const deactivateLocation = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => inventoryApi.deactivateWarehouseLocation(id), "Location deactivated", locations.refresh);
   };
 
@@ -2430,13 +2520,13 @@ function WorkflowPage({ kind }: { kind: WorkflowKind }) {
 
   const postRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Post ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Post Record?", text: `Post ${nameOf(row)}?`, confirmText: "Yes, Post", variant: "primary" }))) return;
     await runBackendAction(() => config.post(id), `${config.title} posted`, list.refresh);
   };
 
   const cancelRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => config.cancel(id, { remarks: "Cancelled from inventory module" }), `${config.title} deactivated`, list.refresh);
   };
 

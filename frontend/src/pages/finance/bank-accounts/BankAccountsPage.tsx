@@ -7,6 +7,7 @@ import FinancePageHeader from "../../../components/finance/FinancePageHeader";
 import BankAccountBadge from "../../../components/finance/BankAccountBadge";
 import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import { MdEdit, MdDelete, MdVisibility } from "react-icons/md";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function BankAccountsPage() {
   const navigate = useNavigate();
@@ -65,12 +66,12 @@ export default function BankAccountsPage() {
   }, [filters, pagination.page, activeSoftware]);
 
   const handleDelete = async (id: string | number) => {
-    if (window.confirm("Are you sure you want to delete this bank account?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this bank account?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteBankAccount(id);
         fetchAccounts();
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

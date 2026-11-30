@@ -9,6 +9,7 @@ import { Button } from "components/ui/button";
 import { Plus } from "lucide-react";
 import OpeningBalanceFormModal from "./OpeningBalanceFormModal";
 import { toast } from "react-hot-toast";
+import { confirmAction } from "../../../../utils/alerts";
 
 export default function OpeningBalancesPage() {
   const [data, setData] = useState([]);
@@ -58,7 +59,7 @@ export default function OpeningBalancesPage() {
   };
 
   const handleDelete = async (record: any) => {
-    if (window.confirm(`Are you sure you want to delete this opening balance?`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete this opening balance?`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         const res = await financeApi.deleteOpeningBalance(record.id);
         if (res.data.success) {

@@ -1,28 +1,45 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { notifyInfo, notifySuccess } from "../../utils/alerts";
 import {
-  MdVisibility,
-  MdVisibilityOff,
-  MdMailOutline,
-  MdLockOutline,
-  MdArrowForward
-} from "react-icons/md";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
-import { Label } from "../../components/ui/label";
-import { Checkbox } from "../../components/ui/checkbox";
-import {
-  LayoutDashboard,
-  Package,
-  Landmark,
-  Receipt,
-  Users,
-  Briefcase,
-  ShieldCheck,
-  Sparkles,
-  Loader2
+  ArrowRight,
+  Building2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
 } from "lucide-react";
+
+const BrandHexEmblem = ({ className = "h-10 w-10" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className={className}
+    aria-hidden="true"
+  >
+    <path
+      d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z"
+      stroke="#B8863B"
+      strokeWidth="2.4"
+      fill="#FAF7F0"
+    />
+    <path
+      d="M24 9L36.5 16.25V31.75L24 39L11.5 31.75V16.25L24 9Z"
+      stroke="#0A1E40"
+      strokeWidth="1.8"
+    />
+    <path
+      d="M18 30V18L24 24L30 18V30"
+      stroke="#B8863B"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 const LoginPage = () => {
   const { loginUser } = useAuth();
@@ -51,7 +68,6 @@ const LoginPage = () => {
     }
   };
 
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -63,6 +79,7 @@ const LoginPage = () => {
     const res = await loginUser(cleanEmail, cleanPassword);
 
     if (res.success) {
+      notifySuccess("Welcome back! Signing you in...");
       if (res.softwareModules && res.softwareModules.length === 1) {
         const moduleCode = res.softwareModules[0].software_code;
         navigate(`/${moduleCode.toLowerCase().replace(/_/g, "-")}/dashboard`);
@@ -70,236 +87,291 @@ const LoginPage = () => {
         navigate("/modules");
       }
     } else {
-      setError(res.message || "Invalid email or password. Please verify your credentials and ensure Caps Lock is off.");
+      setError(
+        res.message ||
+          "Invalid email or password. Please verify your credentials and try again."
+      );
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 flex w-full h-screen bg-slate-50 text-slate-800 z-50 overflow-hidden select-none">
-      {/* LEFT PANEL - Symmetrical 50% Showcase (No flickering, crisp high-end aesthetics) */}
-      <div className="hidden lg:flex w-1/2 relative bg-slate-900 overflow-hidden z-20 group/left">
-        {/* Crisp static high-resolution background with smooth hover parallax micro-scale */}
+    <div className="fixed inset-0 flex w-full h-screen bg-[#E8EFF6] text-slate-800 z-50 overflow-hidden select-none">
+      {/* LEFT PANEL — Symmetrical 50% Editorial Showcase */}
+      <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F3F7FB] via-[#EAF1F8] to-[#DCE7F2]">
+        {/* Architectural / Enterprise Skyline Backdrop blended at bottom */}
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out group-hover/left:scale-[1.02] opacity-95"
+          className="absolute inset-x-0 bottom-0 h-[55%] bg-cover bg-bottom opacity-80 pointer-events-none"
           style={{ backgroundImage: "url('/login-bg-light.png')" }}
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F5F8FC] via-[#F5F8FC]/85 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-900/55 via-slate-900/20 to-transparent pointer-events-none" />
 
-        {/* Sophisticated smooth lighting gradients - smooth blend into the card and scene */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/20 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-slate-950/15 pointer-events-none" />
-
-        {/* Floating Brand & Modules Glassmorphism Showcase Card */}
-        <div className="absolute bottom-10 left-10 lg:left-14 lg:bottom-14 max-w-[530px] p-7 lg:p-8 bg-white/75 backdrop-blur-2xl rounded-3xl border border-white/90 shadow-[0_20px_50px_-10px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/5 transition-all duration-500 hover:bg-white/85 hover:shadow-[0_25px_60px_-10px_rgba(15,23,42,0.18)]">
-          {/* Status Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50/90 border border-indigo-200/60 mb-3.5 shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span className="text-[10.5px] font-bold text-indigo-700 tracking-wider uppercase">
-              Pharmaceutical Intelligence & Cloud ERP
-            </span>
+        {/* Top Brand + Editorial Headline */}
+        <div className="relative z-10 p-10 xl:p-12 space-y-12">
+          <div className="flex items-center gap-3">
+            <BrandHexEmblem className="h-10 w-10 shrink-0" />
+            <div>
+              <p className="text-base font-bold tracking-[0.14em] text-[#0A1E40]">
+                PIXANDCO ERP
+              </p>
+              <p className="text-[10px] font-semibold tracking-[0.22em] text-[#9A722E] uppercase">
+                Enterprise Resource Cloud
+              </p>
+            </div>
           </div>
 
-          <h3 className="text-xl font-extrabold text-slate-900 tracking-tight mb-2">
-            PIXANDCO Enterprise Suite
-          </h3>
+          <div className="space-y-4 max-w-sm">
+            <h1 className="font-serif text-[42px] xl:text-[46px] leading-[1.12] tracking-tight text-[#0A1E40]">
+              Operations
+              <br />
+              built for your
+              <br />
+              <span className="text-[#B8863B]">next move.</span>
+            </h1>
+            <div className="w-10 h-[2px] bg-[#B8863B]" />
+            <p className="text-sm font-medium text-slate-600 tracking-wide">
+              Secure. Intelligent. Forward Thinking.
+            </p>
+          </div>
+        </div>
 
-          <p className="text-[13px] text-slate-600 leading-relaxed font-medium mb-6">
-            Unified next-generation pharmaceutical infrastructure orchestrating compliance, cold-chain inventory distribution, multi-branch operations, and financial governance.
-          </p>
-
-          {/* Module Badges Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {[
-              { name: "Control Center", icon: <LayoutDashboard size={14} className="text-indigo-600" />, bg: "bg-indigo-50/90 hover:bg-indigo-100/90", border: "border-indigo-200/60", text: "text-indigo-800" },
-              { name: "Inventory", icon: <Package size={14} className="text-teal-600" />, bg: "bg-teal-50/90 hover:bg-teal-100/90", border: "border-teal-200/60", text: "text-teal-800" },
-              { name: "Finance", icon: <Landmark size={14} className="text-emerald-600" />, bg: "bg-emerald-50/90 hover:bg-emerald-100/90", border: "border-emerald-200/60", text: "text-emerald-800" },
-              { name: "Invoice Center", icon: <Receipt size={14} className="text-amber-600" />, bg: "bg-amber-50/90 hover:bg-amber-100/90", border: "border-amber-200/60", text: "text-amber-800" },
-              { name: "HR & Payroll", icon: <Users size={14} className="text-blue-600" />, bg: "bg-blue-50/90 hover:bg-blue-100/90", border: "border-blue-200/60", text: "text-blue-800" },
-              { name: "CRM", icon: <Briefcase size={14} className="text-purple-600" />, bg: "bg-purple-50/90 hover:bg-purple-100/90", border: "border-purple-200/60", text: "text-purple-800" },
-            ].map((mod) => (
-              <div
-                key={mod.name}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl ${mod.bg} border ${mod.border} transition-all duration-200 hover:scale-[1.02] hover:shadow-sm cursor-default`}
-              >
-                <div className="p-1 rounded-lg bg-white shadow-xs shrink-0">
-                  {mod.icon}
-                </div>
-                <span className={`text-[11.5px] font-bold ${mod.text} leading-tight`}>
-                  {mod.name}
-                </span>
-              </div>
-            ))}
+        {/* Bottom Industries Glass Strip */}
+        <div className="relative z-10 px-8 pb-7 pt-4">
+          <div className="rounded-2xl bg-slate-950/35 backdrop-blur-md border border-white/20 px-5 py-3.5 shadow-lg">
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-white/80 mb-1.5">
+              Tailored for modern enterprises
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold tracking-wide text-white">
+              <span>Manufacturing</span>
+              <span className="text-white/40">•</span>
+              <span>Retail</span>
+              <span className="text-white/40">•</span>
+              <span>Wholesale</span>
+              <span className="text-white/40">•</span>
+              <span>Consulting</span>
+              <span className="text-white/40">•</span>
+              <span>Construction</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* RIGHT PANEL - Authentication Card */}
-      <div className="flex w-full lg:w-1/2 flex-col justify-between relative z-10 bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 overflow-y-auto p-6 sm:p-12 lg:p-16">
-        {/* Soft Ambient Glowing Highlights */}
-        <div className="absolute top-0 right-0 w-[450px] h-[450px] rounded-full bg-indigo-500/5 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full bg-sky-500/5 blur-[100px] pointer-events-none" />
-
-        {/* Top spacer */}
-        <div className="hidden sm:block" />
-
-        {/* Centered Modern Card */}
-        <div className="w-full max-w-[440px] mx-auto bg-white rounded-3xl p-8 sm:p-10 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.07)] border border-slate-100/90 ring-1 ring-slate-900/5 my-auto">
-          {/* Brand Header */}
-          <div className="flex flex-col items-center justify-center mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <div
-                className="w-12 h-12 bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold text-2xl shadow-[0_10px_25px_-5px_rgba(79,70,229,0.5)] ring-4 ring-indigo-500/10 transition-transform duration-300 hover:scale-105"
-                style={{ clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)" }}
+      {/* RIGHT PANEL — Symmetrical 50% Alabaster Login Workspace */}
+      <div className="flex-1 lg:w-1/2 relative bg-[#FAF9F6] lg:rounded-l-[32px] lg:-ml-7 shadow-[-16px_0_48px_rgba(15,23,42,0.08)] flex flex-col justify-between overflow-y-auto lg:overflow-hidden px-8 sm:px-12 lg:px-14 py-5">
+        {/* Repeating Hexagon Honeycomb Pattern Overlay */}
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{
+            maskImage:
+              "radial-gradient(circle at 88% 22%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 42%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(circle at 88% 22%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 42%, transparent 72%)",
+          }}
+        >
+          <svg className="h-full w-full text-[#C5B9A5]/35" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern
+                id="hex-honeycomb"
+                width="56"
+                height="96"
+                patternUnits="userSpaceOnUse"
               >
-                P
-              </div>
-              <span className="text-2xl font-black tracking-tight text-slate-900">
-                PIXANDCO
-              </span>
+                <path
+                  d="M28 0L56 16V48L28 64L0 48V16L28 0ZM28 64L56 80V112L28 128L0 112V80L28 64ZM56 48L84 64V96L56 112L28 96V64L56 48ZM0 48L28 64V96L0 112L-28 96V64L0 48Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hex-honeycomb)" />
+          </svg>
+        </div>
+
+        {/* Top Spacer (No Language Selector) */}
+        <div className="h-1 shrink-0" />
+
+        {/* Centered Symmetrical Glassmorphic Login Card */}
+        <div className="w-full max-w-[410px] mx-auto my-auto p-6 rounded-3xl bg-white/65 backdrop-blur-2xl border border-white/90 shadow-[0_24px_60px_-15px_rgba(10,30,64,0.10)] ring-1 ring-slate-900/5 relative z-10">
+          <div className="text-center space-y-1.5 mb-5">
+            <div className="flex justify-center mb-2 lg:hidden">
+              <BrandHexEmblem className="h-10 w-10" />
             </div>
-            <p className="text-[12px] font-bold text-slate-400 tracking-wider uppercase text-center">
-              Enterprise Pharmaceutical Platform
+            <h2 className="font-serif text-[28px] font-semibold tracking-tight text-[#0A1E40]">
+              Welcome back
+            </h2>
+            <p className="text-[13px] text-slate-500">
+              Sign in to access your enterprise workspace
             </p>
+            <div className="hidden lg:flex justify-center pt-2">
+              <BrandHexEmblem className="h-10 w-10 drop-shadow-xs" />
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            {/* Error Message */}
-            {error && (
-              <div className="rounded-xl bg-red-50/90 border border-red-200/80 p-3.5 flex items-start gap-2.5 shadow-xs">
-                <div className="mt-1 h-2 w-2 rounded-full bg-red-500 shrink-0 shadow-[0_0_8px_rgba(239,68,68,0.6)]" />
-                <span className="text-[13px] font-semibold text-red-600 leading-snug">{error}</span>
-              </div>
-            )}
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+            >
+              {error}
+            </div>
+          )}
 
-            {/* Email Field */}
-            <div className="flex flex-col gap-1.5 group">
-              <Label htmlFor="email" className="text-slate-500 font-bold text-[11px] tracking-wider uppercase">
-                Email Address
-              </Label>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div>
+              <label htmlFor="email" className="sr-only">
+                Corporate Email
+              </label>
               <div className="relative">
-                <MdMailOutline className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors duration-200" size={19} />
-                <Input
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
                   id="email"
-                  type="email"
                   name="email"
-                  placeholder="name@company.com"
+                  type="email"
+                  required
+                  autoComplete="email"
                   value={formData.email}
                   onChange={handleChange}
-                  required
-                  autoFocus
-                  className="pl-11 pr-4 h-[48px] rounded-xl bg-slate-50/80 border-slate-200 text-slate-900 text-sm font-medium transition-all duration-200 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 placeholder:text-slate-400 shadow-2xs"
+                  placeholder="Corporate Email / Username"
+                  className="w-full h-12 pl-10 pr-4 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
                 />
               </div>
             </div>
 
-            {/* Password Field */}
-            <div className="flex flex-col gap-1.5 group">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-slate-500 font-bold text-[11px] tracking-wider uppercase">
-                  Password
-                </Label>
-                {capsLockOn && (
-                  <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 animate-pulse">
-                    Caps Lock is ON
-                  </span>
-                )}
-              </div>
+            <div>
+              <label htmlFor="password" className="sr-only">
+                Password
+              </label>
               <div className="relative">
-                <MdLockOutline className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors duration-200" size={19} />
-                <Input
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
                   id="password"
-                  type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="••••••••••••"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
                   value={formData.password}
                   onChange={handleChange}
-                  onKeyDown={handlePasswordKeyEvent}
                   onKeyUp={handlePasswordKeyEvent}
-                  required
-                  className="pl-11 pr-11 h-[48px] rounded-xl bg-slate-50/80 border-slate-200 text-slate-900 text-sm font-medium transition-all duration-200 focus:bg-white focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/10 placeholder:text-slate-400 shadow-2xs"
+                  placeholder="Password"
+                  className="w-full h-12 pl-10 pr-11 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1 rounded-md transition-colors"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <MdVisibilityOff size={18} /> : <MdVisibility size={18} />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
+              {capsLockOn && (
+                <p className="mt-1.5 text-[11px] font-medium text-amber-600">
+                  Caps Lock is currently turned on.
+                </p>
+              )}
             </div>
 
-
-            {/* Remember Me & Recovery Options */}
-            <div className="flex items-center justify-between pt-0.5">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="remember"
-                  className="w-4 h-4 rounded data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
-                  defaultChecked
-                />
-                <label
-                  htmlFor="remember"
-                  className="text-[13px] font-medium text-slate-600 hover:text-slate-900 cursor-pointer transition-colors"
-                >
-                  Keep me logged in
-                </label>
-              </div>
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); alert("Please contact your system administrator to reset credentials."); }}
-                className="text-[12.5px] text-indigo-600 hover:text-indigo-700 font-semibold transition-colors"
-              >
-                Recovery options?
-              </a>
-            </div>
-
-            {/* Submit Button */}
-            <Button
+            <button
               type="submit"
-              disabled={loading || !formData.email || !formData.password}
-              className="group/btn w-full h-[50px] rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-[0.99] text-white font-bold text-sm shadow-[0_10px_25px_-5px_rgba(79,70,229,0.35)] hover:shadow-[0_14px_30px_-5px_rgba(79,70,229,0.45)] transition-all duration-200 flex items-center justify-center gap-2 mt-2 tracking-wide disabled:opacity-50 relative overflow-hidden"
+              disabled={loading}
+              className="w-full h-12 mt-1 rounded-xl bg-[#0A1E40] hover:bg-[#132C57] text-white text-xs font-bold tracking-[0.12em] uppercase flex items-center justify-center gap-2.5 shadow-md shadow-[#0A1E40]/15 transition-all cursor-pointer disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-white" />
-                  <span>Authenticating...</span>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Signing in...</span>
                 </>
               ) : (
                 <>
-                  <span>Access Platform</span>
-                  <MdArrowForward size={17} className="transition-transform duration-200 group-hover/btn:translate-x-1" />
+                  <span>Access Workspace</span>
+                  <ArrowRight className="h-4 w-4" />
                 </>
               )}
-            </Button>
+            </button>
 
-            {/* Request Access */}
-            <div className="text-center mt-2 border-t border-slate-100 pt-5">
-              <span className="text-[13px] text-slate-500 font-medium">New to PIXANDCO? </span>
-              <a
-                href="#"
-                onClick={(e) => { e.preventDefault(); alert("Contact PIXANDCO Support or your system administrator to provision access."); }}
-                className="text-[13px] text-indigo-600 font-semibold hover:text-indigo-700 transition-colors"
-              >
-                Request access
-              </a>
+            <div className="relative flex items-center py-2">
+              <div className="flex-grow border-t border-slate-200" />
+              <span className="mx-3 text-xs text-slate-400">or</span>
+              <div className="flex-grow border-t border-slate-200" />
             </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("/platform-admin/login")}
+              className="w-full h-11 rounded-xl bg-white/75 hover:bg-white backdrop-blur-md border border-slate-200/90 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer"
+            >
+              <Building2 className="h-4 w-4 text-[#0A1E40]" />
+              <span>Platform Admin Portal</span>
+            </button>
           </form>
         </div>
 
-        {/* Pinned Bottom Operational Footer */}
-        <div className="flex flex-col items-center justify-center py-4 pointer-events-none">
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100/80 border border-slate-200/60 shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-            <p className="text-[10.5px] text-slate-500 font-bold tracking-wider uppercase">
-              System Operational • Cloud Infrastructure • © {new Date().getFullYear()}
-            </p>
+        {/* Bottom 4-Column Highlights + Footer (Symmetrical Alignment) */}
+        <div className="w-full max-w-[560px] mx-auto pt-3 relative z-10 shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pb-3.5 border-b border-slate-200/80 text-[11px]">
+            <div>
+              <p className="font-bold text-[#0A1E40]">Inventory &amp; WMS</p>
+              <p className="text-slate-500 mt-0.5 leading-snug">
+                Streamline stock, batches &amp; warehouses
+              </p>
+            </div>
+            <div>
+              <p className="font-bold text-[#0A1E40]">Sales &amp; Billing</p>
+              <p className="text-slate-500 mt-0.5 leading-snug">
+                Invoicing, receipts &amp; print studio
+              </p>
+            </div>
+            <div>
+              <p className="font-bold text-[#0A1E40]">Finance &amp; GL</p>
+              <p className="text-slate-500 mt-0.5 leading-snug">
+                Ledger, journals &amp; financial reports
+              </p>
+            </div>
+            <div>
+              <p className="font-bold text-[#0A1E40]">Compliance &amp; QA</p>
+              <p className="text-slate-500 mt-0.5 leading-snug">
+                Protect and govern your business
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>© {new Date().getFullYear()} PIXANDCO. All rights reserved.</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  notifyInfo("Contact your system administrator for security & access policies.")
+                }
+                className="hover:text-slate-600 cursor-pointer"
+              >
+                Security
+              </button>
+              <span>|</span>
+              <button
+                type="button"
+                onClick={() => notifyInfo("Enterprise data is isolated per company tenant.")}
+                className="hover:text-slate-600 cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              <span>|</span>
+              <button
+                type="button"
+                onClick={() => notifyInfo("PIXANDCO Enterprise Resource Cloud Terms of Use.")}
+                className="hover:text-slate-600 cursor-pointer"
+              >
+                Terms of Use
+              </button>
+            </div>
           </div>
         </div>
-
       </div>
     </div>
   );

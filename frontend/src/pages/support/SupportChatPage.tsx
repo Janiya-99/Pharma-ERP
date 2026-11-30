@@ -42,6 +42,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "../../utils/alerts";
 
 interface PendingAttachment {
   name: string;
@@ -329,7 +330,7 @@ export const SupportChatPage: React.FC = () => {
 
   // Handle Delete Ticket
   const handleDeleteTicket = async (id: number) => {
-    if (!window.confirm("Are you sure you want to permanently delete this support ticket?")) return;
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to permanently delete this support ticket?", confirmText: "Yes, Continue", variant: "danger" }))) return;
     try {
       await deleteClientSupportTicket(id);
       toast.success("Support ticket deleted successfully");

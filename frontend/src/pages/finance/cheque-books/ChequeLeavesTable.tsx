@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ChequeLeafStatusBadge from "../../../components/finance/ChequeLeafStatusBadge";
+import { notifyError } from "../../../utils/alerts";
 
 export default function ChequeLeavesTable({ leaves, onCancelLeaf, hasPermission }: { leaves?: unknown; onCancelLeaf?: unknown; hasPermission?: boolean }) {
   const [cancelModal, setCancelModal] = useState({ isOpen: false, leafId: null, remarks: "" });
@@ -7,7 +8,7 @@ export default function ChequeLeavesTable({ leaves, onCancelLeaf, hasPermission 
   const handleCancelSubmit = (e: any) => {
     e.preventDefault();
     if (!cancelModal.remarks) {
-      alert("Remarks are required to cancel a cheque leaf.");
+      notifyError("Remarks are required to cancel a cheque leaf.");
       return;
     }
     onCancelLeaf(cancelModal.leafId, cancelModal.remarks);

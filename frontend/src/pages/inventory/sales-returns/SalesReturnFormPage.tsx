@@ -14,6 +14,7 @@ import { SalesReturnTotalsCard, ReturnConditionWarehouseWarning } from "componen
 import PermissionGuard from "auth/PermissionGuard";
 import { PageTitleCard } from "components/common/PageTitleCard";
 import { AiAutoFillModal } from "components/common/AiAutoFillModal";
+import { notifyError } from "../../../utils/alerts";
 
 const SalesReturnFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -127,7 +128,7 @@ const SalesReturnFormPage: React.FC = () => {
       if (response.data?.success) {
         const sr = response.data.data;
         if (sr.posted_status !== "unposted" || !["draft", "rejected"].includes(sr.approval_status)) {
-          alert("This sales return cannot be edited.");
+          notifyError("This sales return cannot be edited.");
           navigate(`/inventory/sales-returns/${sr.id}`);
           return;
         }
@@ -147,7 +148,7 @@ const SalesReturnFormPage: React.FC = () => {
       }
     } catch (error) {
       console.error("Failed to fetch SR", error);
-      alert("Failed to load return details.");
+      notifyError("Failed to load return details.");
       navigate("/inventory/sales-returns");
     } finally {
       setLoading(false);
@@ -186,11 +187,11 @@ const SalesReturnFormPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!branchId || !warehouseId || !salesReturnDate || !returnReason || !returnCondition) {
-      alert("Please fill all mandatory fields (Branch, Warehouse, Return Date, Reason, Condition)");
+      notifyError("Please fill all mandatory fields (Branch, Warehouse, Return Date, Reason, Condition)");
       return;
     }
     if (lines.length === 0) {
-      alert("Please add at least one line item");
+      notifyError("Please add at least one line item");
       return;
     }
     
@@ -204,7 +205,7 @@ const SalesReturnFormPage: React.FC = () => {
     }[returnCondition] || [];
 
     if (selectedWarehouseType && !allowedTypes.includes(selectedWarehouseType)) {
-      alert(`Selected warehouse type (${selectedWarehouseType}) is not suitable for return condition (${returnCondition}).`);
+      notifyError(`Selected warehouse type (${selectedWarehouseType}) is not suitable for return condition (${returnCondition}).`);
       return;
     }
 
@@ -212,20 +213,20 @@ const SalesReturnFormPage: React.FC = () => {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (!line.product_id) {
-        alert(`Line ${i + 1}: Product is required`);
+        notifyError(`Line ${i + 1}: Product is required`);
         return;
       }
       if (!line.return_quantity || Number(line.return_quantity) <= 0) {
-        alert(`Line ${i + 1}: Return quantity must be greater than 0`);
+        notifyError(`Line ${i + 1}: Return quantity must be greater than 0`);
         return;
       }
       if (Number(line.unit_price) < 0 || Number(line.discount_amount) < 0 || Number(line.tax_amount) < 0 || Number(line.stock_unit_cost) < 0) {
-        alert(`Line ${i + 1}: Amounts cannot be negative`);
+        notifyError(`Line ${i + 1}: Amounts cannot be negative`);
         return;
       }
       // Product Batch requirement checked locally roughly, backend will strictly enforce
       if (line.product?.batch_tracking && !line.product_batch_id) {
-        alert(`Line ${i + 1}: Product requires a batch`);
+        notifyError(`Line ${i + 1}: Product requires a batch`);
         return;
       }
     }
@@ -270,7 +271,7 @@ const SalesReturnFormPage: React.FC = () => {
       navigate("/inventory/sales-returns");
     } catch (error: any) {
       console.error("Failed to save sales return", error);
-      alert(error.response?.data?.message || "Failed to save. Please check the inputs.");
+      notifyError(error.response?.data?.message || "Failed to save. Please check the inputs.");
     } finally {
       setSaving(false);
     }
