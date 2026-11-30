@@ -2,9 +2,15 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AreaChart,
+  Area,
   BarChart,
-  DonutChart,
-} from "@tremor/react";
+  Bar,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   ShieldCheck,
   AlertTriangle,
@@ -279,17 +285,38 @@ export const ComplianceDashboardPage = () => {
             </div>
           </div>
 
-          <AreaChart
-            className="h-72 mt-4"
-            data={passRateData}
-            index="month"
-            categories={["QA Pass Rate (%)", "NMRA Compliance Index (%)"]}
-            colors={["blue", "emerald"]}
-            valueFormatter={(number) => `${number.toFixed(1)}%`}
-            showLegend={false}
-            showGridLines={false}
-            curveType="monotone"
-          />
+          <div className="h-72 mt-4 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={passRateData} margin={{ top: 10, right: 10, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="qaPassGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#6366F1" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="nmraGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} dy={6} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip
+                  formatter={(val: any) => [`${Number(val).toFixed(1)}%`, ""]}
+                  contentStyle={{
+                    backgroundColor: "rgba(255, 255, 255, 0.96)",
+                    backdropFilter: "blur(12px)",
+                    borderRadius: "14px",
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Area type="monotone" dataKey="QA Pass Rate (%)" stroke="#6366F1" strokeWidth={2.5} fill="url(#qaPassGrad)" dot={false} activeDot={{ r: 5, fill: "#6366F1", stroke: "#FFFFFF", strokeWidth: 2 }} />
+                <Area type="monotone" dataKey="NMRA Compliance Index (%)" stroke="#10B981" strokeWidth={2.5} fill="url(#nmraGrad)" dot={false} activeDot={{ r: 5, fill: "#10B981", stroke: "#FFFFFF", strokeWidth: 2 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Right: Quarantine Root Causes */}
@@ -489,16 +516,29 @@ export const ComplianceDashboardPage = () => {
             </select>
           </div>
 
-          <BarChart
-            className="h-56 mt-4"
-            data={regulatoryFilingsData}
-            index="month"
-            categories={["Submitted", "Under Review", "Pending"]}
-            colors={["emerald", "blue", "amber"]}
-            stack={true}
-            showLegend={true}
-            showGridLines={false}
-          />
+          <div className="h-56 mt-4 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={regulatoryFilingsData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barCategoryGap="22%">
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} dy={6} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} />
+                <Tooltip
+                  cursor={{ fill: "rgba(99, 102, 241, 0.04)", radius: 10 }}
+                  contentStyle={{
+                    backgroundColor: "rgba(255, 255, 255, 0.96)",
+                    backdropFilter: "blur(12px)",
+                    borderRadius: "14px",
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar dataKey="Submitted" fill="#10B981" radius={[8, 8, 8, 8]} maxBarSize={14} background={{ fill: "#F1F5F9", radius: 8 }} />
+                <Bar dataKey="Under Review" fill="#8B5CF6" radius={[8, 8, 8, 8]} maxBarSize={14} background={{ fill: "#F1F5F9", radius: 8 }} />
+                <Bar dataKey="Pending" fill="#F59E0B" radius={[8, 8, 8, 8]} maxBarSize={14} background={{ fill: "#F1F5F9", radius: 8 }} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 

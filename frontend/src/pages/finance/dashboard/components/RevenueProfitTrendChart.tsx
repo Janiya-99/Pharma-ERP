@@ -106,28 +106,30 @@ export const RevenueProfitTrendChart: React.FC<RevenueProfitTrendChartProps> = (
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+            <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }} barCategoryGap="24%">
+            <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
             <XAxis
               dataKey="period"
-              axisLine={{ stroke: "#E2E8F0" }}
+              axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, fill: "#64748B", fontWeight: 500 }}
+              tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
               dy={8}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 11, fill: "#64748B" }}
+              tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }}
               tickFormatter={formatYAxis}
-              width={75}
+              width={72}
             />
             <Tooltip
+              cursor={{ fill: "rgba(99, 102, 241, 0.04)", radius: 12 }}
               contentStyle={{
-                backgroundColor: "rgba(255, 255, 255, 0.98)",
-                borderRadius: "12px",
+                backgroundColor: "rgba(255, 255, 255, 0.96)",
+                backdropFilter: "blur(12px)",
+                borderRadius: "14px",
                 border: "1px solid #E2E8F0",
-                boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+                boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
                 padding: "10px 14px",
               }}
               formatter={(val: any, name: any) => [
@@ -142,28 +144,28 @@ export const RevenueProfitTrendChart: React.FC<RevenueProfitTrendChartProps> = (
             <Bar
               dataKey="Revenue"
               name="Revenue"
-              fill="#818CF8"
-              radius={[5, 5, 0, 0]}
-              maxBarSize={36}
-              fillOpacity={0.7}
+              fill="#DDD6FE"
+              radius={[10, 10, 10, 10]}
+              maxBarSize={28}
+              background={{ fill: "#F5F3FF", radius: 10 }}
             />
             <Line
               type="monotone"
               dataKey="GrossProfit"
               name="GrossProfit"
-              stroke="#8B5CF6"
-              strokeWidth={2.8}
-              dot={{ r: 3.5, fill: "#8B5CF6", strokeWidth: 2, stroke: "#FFFFFF" }}
-              activeDot={{ r: 6, fill: "#8B5CF6" }}
+              stroke="#7C3AED"
+              strokeWidth={2.5}
+              dot={false}
+              activeDot={{ r: 5, fill: "#7C3AED", stroke: "#FFFFFF", strokeWidth: 2 }}
             />
             <Line
               type="monotone"
               dataKey="NetProfit"
               name="NetProfit"
               stroke="#10B981"
-              strokeWidth={2.8}
-              dot={{ r: 3.5, fill: "#10B981", strokeWidth: 2, stroke: "#FFFFFF" }}
-              activeDot={{ r: 6, fill: "#10B981" }}
+              strokeWidth={2.5}
+              dot={false}
+              activeDot={{ r: 5, fill: "#10B981", stroke: "#FFFFFF", strokeWidth: 2 }}
             />
             </ComposedChart>
           </ResponsiveContainer>

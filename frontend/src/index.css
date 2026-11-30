@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @tailwind base;
@@ -7,12 +7,12 @@
 
 @layer base {
   html {
-    font-family: "Fira Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-    font-feature-settings: "kern", "cv02", "cv03", "cv04", "cv11" !important;
+    font-family: "Heebo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.011em;
-    font-size: 14px !important;
+    letter-spacing: -0.008em;
+    font-size: 16px !important;
+    zoom: 0.8;
     @apply font-sans;
   }
 
@@ -106,18 +106,23 @@
 
   body {
     @apply text-foreground;
+    font-family: "Heebo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--erp-text-secondary);
     letter-spacing: 0;
     /* Subtle modern noise texture on light grey background */
     background-color: #fafafa;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
     background-attachment: fixed;
-    min-height: 100vh;
+    min-height: 125vh;
+  }
+
+  button, input, select, textarea {
+    font-family: "Heebo", system-ui, -apple-system, sans-serif;
   }
 
   .theme {
-    --font-heading: "Poppins", sans-serif;
-    --font-sans: "Poppins", sans-serif;
+    --font-heading: "Heebo", sans-serif;
+    --font-sans: "Heebo", sans-serif;
   }
 }
 
@@ -992,5 +997,50 @@ select.select-premium:focus {
 
 .animate-letter-pulse {
   animation: letterPulse 3s ease-in-out infinite;
+}
+
+/* ── 80% Zoom Viewport Compensation & Crisp Chart Typography ── */
+.h-screen {
+  height: 125vh !important;
+}
+.min-h-screen {
+  min-height: 125vh !important;
+}
+.max-h-screen {
+  max-height: 125vh !important;
+}
+@media (min-width: 1024px) {
+  .lg\:h-screen {
+    height: 125vh !important;
+  }
+  .lg\:min-h-screen {
+    min-height: 125vh !important;
+  }
+}
+
+.recharts-wrapper,
+.recharts-surface,
+.recharts-text,
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text {
+  font-family: "Heebo", system-ui, -apple-system, sans-serif !important;
+}
+
+@media print {
+  html {
+    zoom: 1 !important;
+  }
+  body {
+    min-height: 100vh !important;
+  }
+  .h-screen {
+    height: 100vh !important;
+  }
+  .min-h-screen {
+    min-height: 100vh !important;
+  }
+  .max-h-screen {
+    max-height: 100vh !important;
+  }
 }
 

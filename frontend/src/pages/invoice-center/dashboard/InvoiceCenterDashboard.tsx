@@ -35,6 +35,7 @@ import {
   PieChart,
   Pie,
   Cell,
+  CartesianGrid,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -498,22 +499,31 @@ export default function InvoiceCenterDashboard() {
                 <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="invGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="colGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
+                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.22} />
                       <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748B" }} />
-                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#64748B" }} tickFormatter={(v) => `${v}M`} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} dy={6} />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#94A3B8", fontWeight: 500 }} tickFormatter={(v) => `${v}M`} />
                   <Tooltip
                     formatter={(val: any) => [`LKR ${val}M`, ""]}
-                    contentStyle={{ backgroundColor: "#0F172A", color: "#FFF", borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{
+                      backgroundColor: "rgba(255, 255, 255, 0.96)",
+                      backdropFilter: "blur(12px)",
+                      color: "#0F172A",
+                      border: "1px solid #E2E8F0",
+                      borderRadius: 14,
+                      boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.08)",
+                      fontSize: 12,
+                    }}
                   />
-                  <Area type="monotone" dataKey="Invoiced" stroke="#3B82F6" strokeWidth={2.5} fillOpacity={1} fill="url(#invGradient)" dot={{ r: 3, fill: "#3B82F6" }} />
-                  <Area type="monotone" dataKey="Collected" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colGradient)" dot={{ r: 3, fill: "#10B981" }} />
+                  <Area type="monotone" dataKey="Invoiced" stroke="#6366F1" strokeWidth={2.5} fillOpacity={1} fill="url(#invGradient)" dot={false} activeDot={{ r: 5, fill: "#6366F1", stroke: "#FFFFFF", strokeWidth: 2 }} />
+                  <Area type="monotone" dataKey="Collected" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colGradient)" dot={false} activeDot={{ r: 5, fill: "#10B981", stroke: "#FFFFFF", strokeWidth: 2 }} />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -558,8 +568,10 @@ export default function InvoiceCenterDashboard() {
                         data={agingData}
                         innerRadius={50}
                         outerRadius={68}
-                        paddingAngle={3}
+                        paddingAngle={4}
+                        cornerRadius={8}
                         dataKey="value"
+                        stroke="none"
                       >
                         {agingData.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={entry.color} />

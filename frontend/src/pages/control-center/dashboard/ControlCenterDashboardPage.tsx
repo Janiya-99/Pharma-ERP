@@ -51,6 +51,7 @@ import { toast } from "react-hot-toast";
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -595,17 +596,18 @@ const ControlCenterDashboardPage: React.FC = () => {
                 <AreaChart data={telemetry} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="trafficGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#6366F1" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#6366F1" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="day" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
+                  <XAxis dataKey="day" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} dy={6} />
                   <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-lg">
+                          <div className="bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg">
                             <span>{payload[0].value?.toLocaleString()} {telemetryTab === "users" ? "Active Users" : telemetryTab === "transactions" ? "Transactions" : "API Calls"}</span>
                           </div>
                         );
@@ -616,10 +618,12 @@ const ControlCenterDashboardPage: React.FC = () => {
                   <Area
                     type="monotone"
                     dataKey={telemetryTab}
-                    stroke="#3b82f6"
+                    stroke="#6366F1"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#trafficGradient)"
+                    dot={false}
+                    activeDot={{ r: 5, fill: "#6366F1", stroke: "#FFFFFF", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -713,9 +717,10 @@ const ControlCenterDashboardPage: React.FC = () => {
                     data={roleDistribution}
                     innerRadius={44}
                     outerRadius={62}
+                    paddingAngle={4}
+                    cornerRadius={8}
                     dataKey="percentage"
-                    strokeWidth={2}
-                    stroke="#ffffff"
+                    stroke="none"
                   >
                     {roleDistribution.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />

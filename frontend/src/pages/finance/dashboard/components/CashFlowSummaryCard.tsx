@@ -142,31 +142,33 @@ export const CashFlowSummaryCard: React.FC<CashFlowSummaryCardProps> = ({ data }
       {/* Dual Bar Chart */}
       <div className="h-[140px] w-full pt-1">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={cashFlowDailyData} margin={{ top: 5, right: 0, left: -25, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+          <BarChart data={cashFlowDailyData} margin={{ top: 5, right: 0, left: -25, bottom: 0 }} barCategoryGap="28%">
+            <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9" />
             <XAxis
               dataKey="date"
-              axisLine={{ stroke: "#E2E8F0" }}
+              axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: "#64748B" }}
+              tick={{ fontSize: 10, fill: "#94A3B8", fontWeight: 500 }}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: "#64748B" }}
+              tick={{ fontSize: 10, fill: "#94A3B8", fontWeight: 500 }}
               tickFormatter={formatYAxis}
             />
             <Tooltip
+              cursor={{ fill: "rgba(99, 102, 241, 0.04)", radius: 8 }}
               contentStyle={{
-                backgroundColor: "rgba(255, 255, 255, 0.98)",
-                borderRadius: "8px",
+                backgroundColor: "rgba(255, 255, 255, 0.96)",
+                borderRadius: "12px",
                 border: "1px solid #E2E8F0",
+                boxShadow: "0 8px 20px -4px rgb(0 0 0 / 0.08)",
                 fontSize: "11px",
               }}
               formatter={(val: any) => formatLKR(Number(val))}
             />
-            <Bar dataKey="Inflow" fill="#10B981" radius={[3, 3, 0, 0]} maxBarSize={12} />
-            <Bar dataKey="Outflow" fill="#F43F5E" radius={[3, 3, 0, 0]} maxBarSize={12} />
+            <Bar dataKey="Inflow" fill="#10B981" radius={[8, 8, 8, 8]} maxBarSize={18} background={{ fill: "#F1F5F9", radius: 8 }} />
+            <Bar dataKey="Outflow" fill="#F43F5E" radius={[8, 8, 8, 8]} maxBarSize={18} background={{ fill: "#F1F5F9", radius: 8 }} />
           </BarChart>
         </ResponsiveContainer>
       </div>
