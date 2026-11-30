@@ -489,6 +489,11 @@ func CreateTenantCompany(platformDB *gorm.DB, req CompanyCreationRequest, logger
 			companyUser.ID, tenantBranch.ID, role.ID).FirstOrCreate(&matrix)
 	}
 
+	// 11.5 Seed Business-Specific COA, Products, Customers, Suppliers & 500+ 2023-2026 Transactions
+	if err := SeedBusinessDataForCompany(companyDB, tenantCo.ID, tenantBranch.ID, companyUser.ID, req.Industry, logger); err != nil {
+		logger.Warn("Failed to seed business-specific dataset for tenant", zap.Error(err))
+	}
+
 	// 12. Save First User Details Log in Platform DB
 	platformFirstUser := models.TenantCompanyFirstUser{
 		TenantCompanyID:         tenantCompany.ID,

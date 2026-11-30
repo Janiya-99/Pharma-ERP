@@ -8,7 +8,9 @@ import {
   createPlatformCompany,
 } from "../../api/platformAdminApi";
 import { toast } from "sonner";
-import { Building, Receipt, Users, Database, ShieldAlert, ArrowRight, ArrowLeft } from "lucide-react";
+import { Building, Receipt, Users, Database, ShieldAlert, ArrowRight, ArrowLeft, Briefcase, CheckCircle2 } from "lucide-react";
+import { BUSINESS_TYPE_LIST, resolveBusinessProfile } from "../../config/businessNavigation";
+import { confirmAction, notifySuccess, notifyError } from "../../utils/alerts";
 
 const createCompanySchema = z.object({
   company_code: z.string().min(2, "Company code must be at least 2 chars").toUpperCase(),
@@ -92,6 +94,14 @@ const CompanyCreatePage = () => {
 
   const selectedPlanId = watch("subscription_plan_id");
   const selectedModules = watch("modules") || [];
+  const selectedIndustry = watch("industry") || "pharma_distribution";
+  const activeBusinessProfile = resolveBusinessProfile(selectedIndustry);
+
+  const handleSelectBusinessType = (profileId: string) => {
+    const profile = resolveBusinessProfile(profileId);
+    setValue("industry", profile.id, { shouldDirty: true });
+    setValue("modules", profile.recommendedModules, { shouldDirty: true });
+  };
 
   const handleModuleToggle = (code: string) => {
     const current = [...selectedModules];
@@ -117,14 +127,27 @@ const CompanyCreatePage = () => {
   ];
 
   const onSubmit = async (values: FormValues) => {
+    const confirmed = await confirmAction({
+      title: `Onboard "${values.company_name}"?`,
+      text: `This will create the company database, enable ${values.modules.length} module(s), and send credentials for ${values.first_user.email}.`,
+      confirmText: "Yes, Create Company",
+      cancelText: "Review Details",
+      variant: "primary",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setSubmitting(true);
-      const res = await createPlatformCompany(values);
+      const res = await createPlatformCompany({
+        ...values,
+        industry: values.industry || "pharma_distribution",
+      });
       if (res.success) {
-        toast.success("Tenant company created and database provisioned successfully!");
+        notifySuccess(`${values.company_name} has been onboarded successfully!`);
         navigate("/platform-admin/companies");
       } else {
-        toast.error(res.message || "Failed to create company");
+        notifyError(res.message || "Failed to create company");
       }
     } catch (err: any) {
       const errMsg = err.response?.data?.message || "";
@@ -182,9 +205,9 @@ const CompanyCreatePage = () => {
   return (
     <div className="space-y-8 font-sans max-w-4xl">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-white">Create New Tenant Company</h2>
-        <p className="text-sm text-slate-400">
-          Provision a brand new tenant node, configure company database instance, and map software licenses.
+        <h2 className="text-2xl font-bold tracking-tight text-white">Onboard New Business</h2>
+        <p className="text-sm text-slate-400 mt-1">
+          Set up a new company workspace, choose its business type to tailor its sidebar, and provision its database.
         </p>
       </div>
 
@@ -284,15 +307,42 @@ const CompanyCreatePage = () => {
                 {errors.company_phone && <p className="text-xs text-red-400 mt-1">{errors.company_phone.message}</p>}
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Industry</label>
-                <input
-                  type="text"
-                  {...register("industry")}
-                  placeholder="e.g. Pharmaceuticals"
-                  className="w-full px-4 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-                {errors.industry && <p className="text-xs text-red-400 mt-1">{errors.industry.message}</p>}
+              <div className="md:col-span-2 pt-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  Business Type (Tailors Sidebar & Module Names) *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {BUSINESS_TYPE_LIST.map((profile) => {
+                    const isSelected = activeBusinessProfile.id === profile.id;
+                    return (
+                      <button
+                        key={profile.id}
+                        type="button"
+                        onClick={() => handleSelectBusinessType(profile.id)}
+                        className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-indigo-600/15 border-indigo-500 ring-1 ring-indigo-500/40"
+                            : "bg-slate-950/70 border-slate-800 hover:border-slate-700"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-2 text-sm font-semibold text-white">
+                            <Briefcase className={`h-4 w-4 ${isSelected ? "text-indigo-400" : "text-slate-400"}`} />
+                            {profile.shortName}
+                          </span>
+                          {isSelected && <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0" />}
+                        </div>
+                        <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                          {profile.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300">
+                  <span className="font-semibold text-indigo-400">Sidebar preview: </span>
+                  {Object.values(activeBusinessProfile.moduleLabels).join(" • ")}
+                </div>
               </div>
             </div>
           </div>

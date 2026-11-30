@@ -172,6 +172,7 @@ func (s *AuthService) BuildLoginContext(token string, user models.User, company 
 			ID:          companyID,
 			CompanyCode: companyCode,
 			CompanyName: companyName,
+			Industry:    company.Industry,
 			LogoURL:     tenantCompany.LogoURL,
 		},
 		ActiveBranch: dto.BranchDTO{

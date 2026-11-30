@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { confirmAction, notifySuccess, notifyWarning, notifyError } from "../../utils/alerts";
 import AICompanyEvaluationModal from "../../components/platform-admin/AICompanyEvaluationModal";
 import { evaluateCompanyAI } from "../../services/aiCompanyEvaluation";
 
@@ -100,13 +101,23 @@ const PlatformAdminDashboardPage = () => {
   };
 
   const handleUnblockIP = async (ipToUnblock: string) => {
+    const confirmed = await confirmAction({
+      title: `Unblock IP ${ipToUnblock}?`,
+      text: "Traffic from this IP address will be allowed to sign in again.",
+      confirmText: "Yes, Unblock IP",
+      cancelText: "Keep Blocked",
+      variant: "warning",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setUnblockingIP(ipToUnblock);
       const res = await unblockPlatformIP(ipToUnblock);
-      toast.success(res.message || `IP ${ipToUnblock} successfully unblocked`);
+      notifySuccess(res.message || `IP ${ipToUnblock} has been unblocked.`);
       await loadData();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to unblock IP address");
+      notifyError(err.response?.data?.message || "Failed to unblock IP address");
     } finally {
       setUnblockingIP(null);
     }
@@ -168,17 +179,30 @@ const PlatformAdminDashboardPage = () => {
 
   const handleToggleLock = async (company: any, e: React.MouseEvent) => {
     e.stopPropagation();
+    const isSuspending = company.status !== "suspended";
+    const confirmed = await confirmAction({
+      title: isSuspending ? `Suspend ${company.company_name}?` : `Activate ${company.company_name}?`,
+      text: isSuspending
+        ? "Users in this company will be locked out until reactivated."
+        : "This will restore access for all users in this company.",
+      confirmText: isSuspending ? "Yes, Suspend" : "Yes, Activate",
+      cancelText: "Cancel",
+      variant: isSuspending ? "danger" : "success",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
-      if (company.status === "suspended") {
+      if (!isSuspending) {
         await activatePlatformCompany(company.id);
-        toast.success(`Tenant ${company.company_name} activated.`);
+        notifySuccess(`${company.company_name} activated.`);
       } else {
         await suspendPlatformCompany(company.id);
-        toast.warning(`Tenant ${company.company_name} locked & suspended.`);
+        notifyWarning(`${company.company_name} suspended.`);
       }
       loadData();
     } catch (err) {
-      toast.error("Failed to toggle company status");
+      notifyError("Failed to update company status");
     }
   };
 

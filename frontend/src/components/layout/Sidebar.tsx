@@ -48,6 +48,7 @@ import {
 import { Sheet, SheetContent } from "../ui/sheet";
 import { useSidebarState } from "./AppLayout";
 import { controlCenterNavigation } from "../../config/controlCenterNavigation";
+import { resolveBusinessProfile, humanizeSidebarLabel } from "../../config/businessNavigation";
 
 type MenuItem = {
   name: string;
@@ -671,7 +672,19 @@ const Sidebar = () => {
       .filter(Boolean) as MenuItem[];
   };
 
-  const menus = filterMenusByPermission(getMenus());
+  const businessProfile = resolveBusinessProfile(
+    company?.industry || (typeof localStorage !== "undefined" ? localStorage.getItem("erp_business_type") : null)
+  );
+
+  const rawMenus = filterMenusByPermission(getMenus());
+  const menus = rawMenus.map((item) => ({
+    ...item,
+    name: humanizeSidebarLabel(item.name, businessProfile, item.children?.length ? "group" : "item"),
+    children: item.children?.map((child) => ({
+      ...child,
+      name: humanizeSidebarLabel(child.name, businessProfile, "item"),
+    })),
+  }));
   const isPathActive = (path?: string) => {
     if (!path) return false;
     if (location.pathname === path) return true;
@@ -901,7 +914,7 @@ const Sidebar = () => {
                 {company?.company_name || "Pharma ERP"}
               </p>
               <p className="truncate text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6B7280]">
-                {currentModuleName || activeSoftware?.software_name || "Platform"}
+                {businessProfile.moduleLabels[currentModuleCode] || currentModuleName || activeSoftware?.software_name || "Platform"}
               </p>
             </div>
             {isMobile ? (

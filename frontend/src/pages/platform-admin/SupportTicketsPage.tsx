@@ -9,6 +9,7 @@ import {
   getPlatformCompanies,
 } from "../../api/platformAdminApi";
 import { toast } from "sonner";
+import { confirmAction, notifySuccess, notifyError } from "../../utils/alerts";
 import {
   MessageSquare,
   Search,
@@ -173,23 +174,26 @@ export const SupportTicketsPage = () => {
   };
 
   const handleDeleteTicket = async (ticketId: number) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to permanently delete this support ticket and all messages?"
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirmAction({
+      title: "Delete Support Ticket?",
+      text: "This will permanently remove the ticket and its entire conversation history.",
+      confirmText: "Yes, Delete Ticket",
+      cancelText: "Keep Ticket",
+      variant: "danger",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       await deletePlatformSupportTicket(ticketId);
-      toast.success("Support ticket deleted successfully");
+      notifySuccess("Support ticket deleted.");
       if (selectedTicket?.id === ticketId) {
         setSelectedTicket(null);
         setMessages([]);
       }
       loadTickets();
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || "Failed to delete ticket");
+      notifyError(err?.response?.data?.message || "Failed to delete ticket");
     }
   };
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { getPlatformLoginLogs, getPlatformAuditLogs } from "../../api/platformAdminApi";
 import { toast } from "sonner";
+import { confirmAction, notifySuccess, notifyError } from "../../utils/alerts";
 import { Lock, FileText } from "lucide-react";
 
 // 1. PlatformLoginLogsPage
@@ -167,13 +168,23 @@ export const PlatformBlockedIPsPage = () => {
   }, []);
 
   const handleUnblock = async (ipToUnblock: string) => {
+    const confirmed = await confirmAction({
+      title: `Unblock IP ${ipToUnblock}?`,
+      text: "This IP address will regain access to sign in to the platform.",
+      confirmText: "Yes, Unblock IP",
+      cancelText: "Keep Blocked",
+      variant: "warning",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setUnblockingIP(ipToUnblock);
       const res = await (await import("../../api/platformAdminApi")).unblockPlatformIP(ipToUnblock);
-      toast.success(res.message || `IP ${ipToUnblock} successfully unblocked!`);
+      notifySuccess(res.message || `IP ${ipToUnblock} unblocked.`);
       await loadData();
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to unblock IP address");
+      notifyError(err.response?.data?.message || "Failed to unblock IP address");
     } finally {
       setUnblockingIP(null);
     }

@@ -11,6 +11,8 @@ import {
   getPlatformSupportTickets,
 } from "../../api/platformAdminApi";
 import { toast } from "sonner";
+import { resolveBusinessProfile } from "../../config/businessNavigation";
+import { confirmAction, notifySuccess, notifyWarning, notifyError } from "../../utils/alerts";
 import {
   Building,
   ShieldCheck,
@@ -47,7 +49,7 @@ export const CompaniesPage = () => {
       setLoading(true);
       const [compRes, ticketRes] = await Promise.all([
         getPlatformCompanies(),
-        getPlatformSupportTickets().catch(() => ({ data: [] })),
+        getPlatformSupportTickets().catch(() => ({ data: [] as any[] })),
       ]);
       if (compRes.success) {
         setCompanies(compRes.data || []);
@@ -66,17 +68,30 @@ export const CompaniesPage = () => {
 
   const handleToggleStatus = async (company: any, e: React.MouseEvent) => {
     e.stopPropagation();
+    const isSuspending = company.status === "active";
+    const confirmed = await confirmAction({
+      title: isSuspending ? `Suspend ${company.company_name}?` : `Activate ${company.company_name}?`,
+      text: isSuspending
+        ? "Users in this company will be locked out until the account is reactivated."
+        : "This will restore login and workspace access for all users in this company.",
+      confirmText: isSuspending ? "Yes, Suspend Company" : "Yes, Activate Company",
+      cancelText: "Keep Current Status",
+      variant: isSuspending ? "danger" : "success",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
-      if (company.status === "active") {
+      if (isSuspending) {
         await suspendPlatformCompany(company.id);
-        toast.warning(`Company ${company.company_code} clocked & suspended`);
+        notifyWarning(`${company.company_name} has been suspended.`);
       } else {
         await activatePlatformCompany(company.id);
-        toast.success(`Company ${company.company_code} unlocked & activated`);
+        notifySuccess(`${company.company_name} is now active.`);
       }
       loadCompanies();
     } catch (err) {
-      toast.error("Status toggle request failed");
+      notifyError("Could not update company status. Please try again.");
     }
   };
 
@@ -97,20 +112,20 @@ export const CompaniesPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <span>Client Tenant Registry</span>
+            <span>Client Businesses</span>
             <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-              {companies.length} Registered
+              {companies.length} Active & Registered
             </span>
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            Manage multi-tenant client companies, subscription expiration clocks, and AI health evaluations.
+            Manage client companies, business types, license renewals, and account health.
           </p>
         </div>
         <Link
           to="/platform-admin/companies/create"
-          className="py-2.5 px-4 bg-indigo-650 hover:bg-indigo-600 text-white font-semibold rounded-xl text-xs shadow-md transition-all self-start sm:self-auto"
+          className="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl text-xs shadow-md transition-all self-start sm:self-auto"
         >
-          + Create New Tenant
+          + Onboard Company
         </Link>
       </div>
 
@@ -138,12 +153,12 @@ export const CompaniesPage = () => {
           <table className="w-full text-left text-sm text-slate-400">
             <thead>
               <tr className="border-b border-slate-800 text-slate-500 font-semibold text-xs uppercase tracking-wider bg-slate-950/40">
-                <th className="p-4">Tenant Identity</th>
-                <th className="p-4">Database Node</th>
-                <th className="p-4">Owner Email</th>
-                <th className="p-4">License Expiry</th>
-                <th className="p-4 text-center">AI Health</th>
-                <th className="p-4 text-right">Actions & Clocking</th>
+                <th className="p-4">Company & Business</th>
+                <th className="p-4">Database</th>
+                <th className="p-4">Contact Email</th>
+                <th className="p-4">License Status</th>
+                <th className="p-4 text-center">Health Score</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-850">
@@ -165,7 +180,10 @@ export const CompaniesPage = () => {
                       >
                         {c.company_code}
                       </Link>
-                      <span className="text-xs text-slate-400">{c.company_name}</span>
+                      <span className="text-xs text-slate-400 block">{c.company_name}</span>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-slate-800/80 text-[10px] font-medium text-indigo-300 border border-slate-700/80">
+                        {resolveBusinessProfile(c.industry).shortName}
+                      </span>
                     </td>
 
                     <td className="p-4 font-mono text-xs text-slate-300">
@@ -288,7 +306,7 @@ export const CompanyDetailsPage = () => {
       setLoading(true);
       const [compRes, ticketRes] = await Promise.all([
         getPlatformCompany(id),
-        getPlatformSupportTickets().catch(() => ({ data: [] })),
+        getPlatformSupportTickets().catch(() => ({ data: [] as any[] })),
       ]);
       if (compRes.success) {
         setData(compRes.data);
@@ -313,33 +331,56 @@ export const CompanyDetailsPage = () => {
   const days = evalResult.daysRemaining;
 
   const handleToggleLock = async () => {
+    const isSuspending = company.status !== "suspended";
+    const confirmed = await confirmAction({
+      title: isSuspending ? `Suspend ${company.company_name}?` : `Activate ${company.company_name}?`,
+      text: isSuspending
+        ? "Users in this company will be locked out until reactivated."
+        : "This will restore login and workspace access for this company.",
+      confirmText: isSuspending ? "Yes, Suspend" : "Yes, Activate",
+      cancelText: "Keep Current Status",
+      variant: isSuspending ? "danger" : "success",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setActionLoading(true);
-      if (company.status === "suspended") {
+      if (!isSuspending) {
         await activatePlatformCompany(company.id);
-        toast.success(`Tenant ${company.company_name} is now unlocked and active.`);
+        notifySuccess(`${company.company_name} is now active.`);
       } else {
         await suspendPlatformCompany(company.id);
-        toast.warning(`Tenant ${company.company_name} is now locked and suspended.`);
+        notifyWarning(`${company.company_name} has been suspended.`);
       }
       loadCompany();
     } catch (err) {
-      toast.error("Failed to toggle company status");
+      notifyError("Failed to update company status");
     } finally {
       setActionLoading(false);
     }
   };
 
   const handleExtend = async (daysToAdd: number) => {
+    const confirmed = await confirmAction({
+      title: `Extend License by ${daysToAdd} Days?`,
+      text: `Add ${daysToAdd} days to ${company.company_name}'s active subscription.`,
+      confirmText: `Yes, Extend ${daysToAdd} Days`,
+      cancelText: "Cancel",
+      variant: "primary",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setActionLoading(true);
       const res = await extendPlatformCompanyLicense(company.id, daysToAdd);
       if (res.success) {
-        toast.success(res.message || `License extended by ${daysToAdd} days`);
+        notifySuccess(res.message || `License extended by ${daysToAdd} days`);
         loadCompany();
       }
     } catch (err) {
-      toast.error("Failed to extend company license");
+      notifyError("Failed to extend company license");
     } finally {
       setActionLoading(false);
     }
@@ -607,13 +648,23 @@ export const CompanyEditPage = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const confirmed = await confirmAction({
+      title: `Save changes for ${company.company_name}?`,
+      text: "Updated business type and profile settings will apply immediately.",
+      confirmText: "Yes, Save Changes",
+      cancelText: "Keep Editing",
+      variant: "primary",
+      theme: "dark",
+    });
+    if (!confirmed) return;
+
     try {
       setSubmitting(true);
       await updatePlatformCompany(id, company);
-      toast.success("Company profile updated successfully");
+      notifySuccess("Company profile updated successfully.");
       navigate(`/platform-admin/companies/${id}`);
     } catch (err) {
-      toast.error("Failed to update profile");
+      notifyError("Failed to update company profile");
     } finally {
       setSubmitting(false);
     }
@@ -659,6 +710,22 @@ export const CompanyEditPage = () => {
             onChange={(e) => setCompany({ ...company, company_phone: e.target.value })}
             className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
           />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Business Type (Sidebar & Terminology)</label>
+          <select
+            value={resolveBusinessProfile(company.industry).id}
+            onChange={(e) => setCompany({ ...company, industry: e.target.value })}
+            className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
+          >
+            <option value="manufacturing">Manufacturing & Production</option>
+            <option value="retail_ecommerce">Retail & E-Commerce</option>
+            <option value="wholesale_distribution">Wholesale & Distribution</option>
+            <option value="service_consulting">Service & Consulting</option>
+            <option value="construction_engineering">Construction & Engineering</option>
+            <option value="healthcare_hospitality">Healthcare & Hospitality</option>
+          </select>
         </div>
 
         <div>
