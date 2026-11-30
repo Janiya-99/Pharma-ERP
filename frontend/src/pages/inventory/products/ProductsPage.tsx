@@ -8,6 +8,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import { inventoryApi } from "../../../api/inventoryApi";
 import ProductTypeBadge from "../../../components/inventory/ProductTypeBadge";
 import StorageConditionBadge from "../../../components/inventory/StorageConditionBadge";
+import { confirmAction } from "../../../utils/alerts";
 
 const ProductsPage = () => {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ const ProductsPage = () => {
   };
 
   const handleDelete = async (id: string | number) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this product?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteProduct(id);
         toast.success("Product deleted successfully");

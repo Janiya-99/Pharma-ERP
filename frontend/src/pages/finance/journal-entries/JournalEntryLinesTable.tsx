@@ -2,6 +2,7 @@ import React, { useMemo, useCallback } from "react";
 import { MdAdd, MdDelete, MdClear } from "react-icons/md";
 import JournalLineAccountSelect from "../../../components/finance/JournalLineAccountSelect";
 import DebitCreditSummary from "../../../components/finance/DebitCreditSummary";
+import { notifyError } from "../../../utils/alerts";
 
 function JournalEntryLinesTable({
   lines,
@@ -27,7 +28,7 @@ function JournalEntryLinesTable({
   const removeLine = useCallback(
     (index: any) => {
       if (lines.length <= 2) {
-        alert("A journal entry must have at least 2 lines.");
+        notifyError("A journal entry must have at least 2 lines.");
         return;
       }
       const newLines = [...lines];

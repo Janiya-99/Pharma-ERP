@@ -10,6 +10,7 @@ import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import FinancialYearSelect from "../../../components/finance/FinancialYearSelect";
 import AccountingPeriodSelect from "../../../components/finance/AccountingPeriodSelect";
 import { FinanceAiPromptBar } from "../shared/FinanceAiPromptBar";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 // Note: Modals will be implemented next.
 // import SubmitJournalModal from "./SubmitJournalModal";
@@ -68,12 +69,12 @@ export default function JournalEntriesPage() {
     if (action === "edit") {
       navigate(`/finance/general-ledger/journal-entry/${(journal as any).id}/edit`);
     } else if (action === "delete") {
-      if (window.confirm("Are you sure you want to delete this journal entry?")) {
+      if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this journal entry?", confirmText: "Yes, Continue", variant: "danger" }))) {
         try {
           await financeApi.deleteJournalEntry((journal as any).id);
           fetchJournals();
         } catch (err: any) {
-          alert("Failed to delete: " + (err.response?.data?.message || err.message));
+          notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
         }
       }
     } else {

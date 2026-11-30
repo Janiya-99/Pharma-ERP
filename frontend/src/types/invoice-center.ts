@@ -123,6 +123,7 @@ export interface InvoicePrintFormat {
   show_qr_code: boolean;
   terms_and_conditions?: string;
   footer_note?: string;
+  canvas_schema?: string;
   is_default: boolean;
   is_active: boolean;
   fields: InvoicePrintFormatField[];

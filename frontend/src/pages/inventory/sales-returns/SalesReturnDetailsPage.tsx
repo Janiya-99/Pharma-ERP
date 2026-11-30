@@ -22,6 +22,7 @@ import {
   PostSalesReturnConfirmModal,
 } from "components/inventory/SalesReturnModals";
 import { Button } from "components/ui/button";
+import { confirmAction, notifyError, notifySuccess } from "../../../utils/alerts";
 
 const SalesReturnDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -55,13 +56,13 @@ const SalesReturnDetailsPage: React.FC = () => {
   }, [id]);
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to delete this sales return?"))
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this sales return?", confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await inventoryApi.deleteSalesReturn(id!);
       navigate("/inventory/sales-returns");
     } catch (error) {
-      alert("Failed to delete sales return.");
+      notifyError("Failed to delete sales return.");
     }
   };
 
@@ -73,7 +74,7 @@ const SalesReturnDetailsPage: React.FC = () => {
       setIsSubmitModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to submit.");
+      notifyError("Failed to submit.");
     } finally {
       setActionLoading(false);
     }
@@ -86,7 +87,7 @@ const SalesReturnDetailsPage: React.FC = () => {
       setIsApproveModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to approve.");
+      notifyError("Failed to approve.");
     } finally {
       setActionLoading(false);
     }
@@ -99,7 +100,7 @@ const SalesReturnDetailsPage: React.FC = () => {
       setIsRejectModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to reject.");
+      notifyError("Failed to reject.");
     } finally {
       setActionLoading(false);
     }
@@ -113,7 +114,7 @@ const SalesReturnDetailsPage: React.FC = () => {
       fetchDetails();
     } catch (error: any) {
       console.error(error);
-      alert(error.response?.data?.message || "Failed to post sales return.");
+      notifyError(error.response?.data?.message || "Failed to post sales return.");
     } finally {
       setActionLoading(false);
     }
@@ -124,9 +125,9 @@ const SalesReturnDetailsPage: React.FC = () => {
     try {
       await inventoryApi.generateSalesReturnCreditNote(id!);
       await fetchDetails();
-      alert("Credit note generated successfully.");
+      notifySuccess("Credit note generated successfully.");
     } catch (error: any) {
-      alert(error.response?.data?.message || "Failed to generate credit note.");
+      notifyError(error.response?.data?.message || "Failed to generate credit note.");
     } finally {
       setActionLoading(false);
     }

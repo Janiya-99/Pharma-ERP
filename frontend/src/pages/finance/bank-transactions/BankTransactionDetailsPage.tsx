@@ -6,6 +6,7 @@ import BankTransactionTypeBadge from "../../../components/finance/BankTransactio
 import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import { MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
 import { toast } from "react-hot-toast";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function BankTransactionDetailsPage() {
   const { id } = useParams();
@@ -35,20 +36,20 @@ export default function BankTransactionDetailsPage() {
 
   const handleDelete = async () => {
     if (transaction.is_reconciled) {
-      alert("Cannot delete a reconciled transaction.");
+      notifyError("Cannot delete a reconciled transaction.");
       return;
     }
     if (transaction.source_module !== "manual") {
-      alert("Cannot delete a system-generated transaction directly.");
+      notifyError("Cannot delete a system-generated transaction directly.");
       return;
     }
-    if (window.confirm("Are you sure you want to delete this manual transaction?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this manual transaction?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteBankTransaction(id);
         toast.success("Transaction deleted successfully");
         navigate("/admin/finance/bank-transactions");
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

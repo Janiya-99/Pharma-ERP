@@ -21,6 +21,7 @@ import {
   PostPurchaseReturnConfirmModal,
 } from "components/inventory/PurchaseReturnModals";
 import { Button } from "components/ui/button";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 const PurchaseReturnDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -54,15 +55,13 @@ const PurchaseReturnDetailsPage: React.FC = () => {
   }, [id]);
 
   const handleDelete = async () => {
-    if (
-      !window.confirm("Are you sure you want to delete this purchase return?")
-    )
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this purchase return?", confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await inventoryApi.deletePurchaseReturn(id!);
       navigate("/inventory/purchase-returns");
     } catch (error) {
-      alert("Failed to delete purchase return.");
+      notifyError("Failed to delete purchase return.");
     }
   };
 
@@ -74,7 +73,7 @@ const PurchaseReturnDetailsPage: React.FC = () => {
       setIsSubmitModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to submit.");
+      notifyError("Failed to submit.");
     } finally {
       setActionLoading(false);
     }
@@ -87,7 +86,7 @@ const PurchaseReturnDetailsPage: React.FC = () => {
       setIsApproveModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to approve.");
+      notifyError("Failed to approve.");
     } finally {
       setActionLoading(false);
     }
@@ -100,7 +99,7 @@ const PurchaseReturnDetailsPage: React.FC = () => {
       setIsRejectModalOpen(false);
       fetchDetails();
     } catch (error) {
-      alert("Failed to reject.");
+      notifyError("Failed to reject.");
     } finally {
       setActionLoading(false);
     }
@@ -114,9 +113,7 @@ const PurchaseReturnDetailsPage: React.FC = () => {
       fetchDetails();
     } catch (error) {
       console.error(error);
-      alert(
-        "Failed to post purchase return. It may exceed available stock or have already been posted."
-      );
+      notifyError("Failed to post purchase return. It may exceed available stock or have already been posted.");
     } finally {
       setActionLoading(false);
     }

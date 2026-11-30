@@ -6,6 +6,7 @@ import FinancePageHeader from "../../../components/finance/FinancePageHeader";
 import BankAccountSelect from "../../../components/finance/BankAccountSelect";
 import { MdEdit, MdDelete, MdVisibility } from "react-icons/md";
 import { DataTableToolbar } from "../shared/DataTableToolbar";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function ChequeBooksPage() {
   const navigate = useNavigate();
@@ -48,15 +49,15 @@ export default function ChequeBooksPage() {
 
   const handleDelete = async (book: any) => {
     if (book.used_leaves > 0) {
-      alert("Cannot delete a cheque book that has used leaves.");
+      notifyError("Cannot delete a cheque book that has used leaves.");
       return;
     }
-    if (window.confirm("Are you sure you want to delete this cheque book?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this cheque book?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteChequeBook(book.id);
         fetchBooks();
       } catch (err: any) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

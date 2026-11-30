@@ -7,6 +7,7 @@ import {
 import CustomerAddressModal from "./CustomerAddressModal";
 import PermissionGuard from "../../../auth/PermissionGuard";
 import { Plus, Edit, Trash2, MapPin } from "lucide-react";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 interface Address {
   id: number;
@@ -47,14 +48,14 @@ const CustomerAddressInlineTable: React.FC<CustomerAddressInlineTableProps> = ({
   });
 
   const handleDelete = async (addressId: number, title: string) => {
-    if (!window.confirm(`Are you sure you want to delete address "${title}"?`))
+    if (!(await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete address "${title}"?`, confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await invoiceCenterApi.deleteCustomerAddress(customerId, addressId);
       onRefresh();
     } catch (err) {
       console.error("Delete address error:", err);
-      alert("Failed to delete address.");
+      notifyError("Failed to delete address.");
     }
   };
 

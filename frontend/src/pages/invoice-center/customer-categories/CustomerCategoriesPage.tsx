@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { TablePagination } from "../../../components/common/TablePagination";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 interface Category {
   id: number;
@@ -77,17 +78,15 @@ const CustomerCategoriesPage: React.FC = () => {
   }, [activeSoftware, search]);
 
   const handleDelete = async (id: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete category "${name}"?`))
+    if (!(await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete category "${name}"?`, confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await invoiceCenterApi.deleteCustomerCategory(id);
       fetchCategories();
     } catch (err: any) {
       console.error("Delete error:", err);
-      alert(
-        err.response?.data?.message ||
-          "Cannot delete category. It might be linked to customers."
-      );
+      notifyError(err.response?.data?.message ||
+          "Cannot delete category. It might be linked to customers.");
     }
   };
 

@@ -117,6 +117,7 @@ func normalizePrintFormat(req dto.PrintFormatRequest, companyID, userID uint64, 
 	format.ShowQRCode = req.ShowQRCode
 	format.TermsAndConditions = req.TermsAndConditions
 	format.FooterNote = req.FooterNote
+	format.CanvasSchema = req.CanvasSchema
 	format.IsDefault = req.IsDefault
 	format.IsActive = req.IsActive
 	format.UpdatedBy = &userID

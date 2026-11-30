@@ -7,6 +7,7 @@ import FinancePageHeader from "../../../components/finance/FinancePageHeader";
 import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import { MdEdit, MdDelete, MdVisibility } from "react-icons/md";
 import { DataTableToolbar } from "../shared/DataTableToolbar";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function PettyCashFundsPage() {
   const navigate = useNavigate();
@@ -70,12 +71,12 @@ export default function PettyCashFundsPage() {
   }, [filters, pagination.page, activeSoftware]);
 
   const handleDelete = async (id: string | number) => {
-    if (window.confirm("Are you sure you want to delete this petty cash fund?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this petty cash fund?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deletePettyCashFund(id);
         fetchFunds();
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

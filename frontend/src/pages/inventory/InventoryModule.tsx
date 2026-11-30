@@ -73,6 +73,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { confirmAction } from "../../utils/alerts";
 
 type ApiRecord = Record<string, any>;
 type StatusTone = "success" | "warning" | "danger" | "info" | "neutral";
@@ -1280,7 +1281,7 @@ function BackendCrudPage({
 
   const deactivateRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => deactivate(id), `${nameOf(row)} deactivated`, refresh);
   };
 
@@ -1404,7 +1405,7 @@ export function ProductSetupPage() {
 
   const deactivateSetup = async (config: SetupConfig, row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => config.deactivate(id), `${config.singular} deactivated`, list.refresh);
   };
 
@@ -1706,13 +1707,13 @@ export function ProductBatchesPage() {
 
   const holdBatch = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Hold batch ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Hold Batch?", text: `Hold batch ${nameOf(row)}?`, confirmText: "Yes, Hold Batch", variant: "warning" }))) return;
     await runBackendAction(() => inventoryApi.holdProductBatch(id, { block_reason: "Held from inventory module" }), "Batch held", list.refresh);
   };
 
   const releaseBatch = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Release batch ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Release Batch?", text: `Release batch ${nameOf(row)}?`, confirmText: "Yes, Release Batch", variant: "primary" }))) return;
     await runBackendAction(() => inventoryApi.releaseProductBatch(id), "Batch released", list.refresh);
   };
 
@@ -1816,7 +1817,7 @@ export function WarehousesAndLocationsPage() {
 
   const deleteWarehouse = async (warehouse: ApiRecord) => {
     const id = getId(warehouse);
-    if (!id || !window.confirm(`Delete ${nameOf(warehouse)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Delete Warehouse?", text: `Delete ${nameOf(warehouse)}?`, confirmText: "Yes, Delete", variant: "danger" }))) return;
     const deletedSelected = String(id) === String(getId(selected || {}));
     await runBackendAction(async () => {
       await inventoryApi.deactivateWarehouse(id);
@@ -2082,7 +2083,7 @@ function LocationManager({
 
   const deactivateLocation = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => inventoryApi.deactivateWarehouseLocation(id), "Location deactivated", locations.refresh);
   };
 
@@ -2430,13 +2431,13 @@ function WorkflowPage({ kind }: { kind: WorkflowKind }) {
 
   const postRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Post ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Post Record?", text: `Post ${nameOf(row)}?`, confirmText: "Yes, Post", variant: "primary" }))) return;
     await runBackendAction(() => config.post(id), `${config.title} posted`, list.refresh);
   };
 
   const cancelRecord = async (row: ApiRecord) => {
     const id = getId(row);
-    if (!id || !window.confirm(`Deactivate ${nameOf(row)}?`)) return;
+    if (!id || !(await confirmAction({ title: "Deactivate Record?", text: `Are you sure you want to deactivate ${nameOf(row)}?`, confirmText: "Yes, Deactivate", variant: "danger" }))) return;
     await runBackendAction(() => config.cancel(id, { remarks: "Cancelled from inventory module" }), `${config.title} deactivated`, list.refresh);
   };
 

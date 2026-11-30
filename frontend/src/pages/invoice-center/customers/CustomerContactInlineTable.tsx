@@ -4,6 +4,7 @@ import { PrimaryContactBadge } from "../../../components/invoice-center";
 import CustomerContactModal from "./CustomerContactModal";
 import PermissionGuard from "../../../auth/PermissionGuard";
 import { Plus, Edit, Trash2, Users } from "lucide-react";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 interface Contact {
   id: number;
@@ -37,14 +38,14 @@ const CustomerContactInlineTable: React.FC<CustomerContactInlineTableProps> = ({
   });
 
   const handleDelete = async (contactId: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete contact "${name}"?`))
+    if (!(await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete contact "${name}"?`, confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await invoiceCenterApi.deleteCustomerContact(customerId, contactId);
       onRefresh();
     } catch (err) {
       console.error("Delete contact error:", err);
-      alert("Failed to delete contact.");
+      notifyError("Failed to delete contact.");
     }
   };
 

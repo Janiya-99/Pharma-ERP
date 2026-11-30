@@ -7,6 +7,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import { inventoryApi } from "../../../api/inventoryApi";
 import WarehouseFormModal from "./WarehouseFormModal";
 import WarehouseTypeBadge from "../../../components/inventory/WarehouseTypeBadge";
+import { confirmAction } from "../../../utils/alerts";
 
 const WarehousesPage = () => {
   const { hasPermission } = useAuth();
@@ -53,7 +54,7 @@ const WarehousesPage = () => {
   };
 
   const handleDelete = async (row: unknown) => {
-    if (window.confirm("Are you sure you want to delete this record?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this record?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteWarehouse(row.id);
         toast.success("Record deleted successfully");

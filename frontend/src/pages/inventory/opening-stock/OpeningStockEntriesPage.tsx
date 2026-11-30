@@ -9,6 +9,7 @@ import { inventoryApi } from "../../../api/inventoryApi";
 import OpeningStockStatusBadge from "../../../components/inventory/OpeningStockStatusBadge";
 import InventoryPostedStatusBadge from "../../../components/inventory/InventoryPostedStatusBadge";
 import { formatCurrency, formatNumber, formatDate } from "../../../lib/utils";
+import { confirmAction } from "../../../utils/alerts";
 
 const OpeningStockEntriesPage = () => {
   const { hasPermission } = useAuth();
@@ -66,7 +67,7 @@ const OpeningStockEntriesPage = () => {
       return;
     }
 
-    if (window.confirm("Are you sure you want to delete this opening stock entry?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this opening stock entry?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteOpeningStockEntry(row.id);
         toast.success("Entry deleted successfully");

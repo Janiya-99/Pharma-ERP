@@ -12,6 +12,7 @@ import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Checkbox } from "../../components/ui/checkbox";
+import { notifyError } from "../../utils/alerts";
 import {
   LayoutDashboard,
   Package,
@@ -250,7 +251,7 @@ const LoginPage = () => {
               </div>
               <a
                 href="#"
-                onClick={(e) => { e.preventDefault(); alert("Please contact your system administrator to reset credentials."); }}
+                onClick={(e) => { e.preventDefault(); notifyError("Please contact your system administrator to reset credentials."); }}
                 className="text-[12.5px] text-indigo-600 hover:text-indigo-700 font-semibold transition-colors"
               >
                 Recovery options?
@@ -281,7 +282,7 @@ const LoginPage = () => {
               <span className="text-[13px] text-slate-500 font-medium">New to PIXANDCO? </span>
               <a
                 href="#"
-                onClick={(e) => { e.preventDefault(); alert("Contact PIXANDCO Support or your system administrator to provision access."); }}
+                onClick={(e) => { e.preventDefault(); notifyError("Contact PIXANDCO Support or your system administrator to provision access."); }}
                 className="text-[13px] text-indigo-600 font-semibold hover:text-indigo-700 transition-colors"
               >
                 Request access

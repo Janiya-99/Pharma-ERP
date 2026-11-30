@@ -7,6 +7,7 @@ import { Button } from "components/ui/button";
 import { Plus } from "lucide-react";
 import ChartOfAccountFormModal from "./ChartOfAccountFormModal";
 import { toast } from "react-hot-toast";
+import { confirmAction } from "../../../../utils/alerts";
 
 export default function ChartOfAccountsPage() {
   const [data, setData] = useState([]);
@@ -54,7 +55,7 @@ export default function ChartOfAccountsPage() {
   };
 
   const handleDelete = async (record: any) => {
-    if (window.confirm(`Are you sure you want to delete ${record.account_name}?`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete ${record.account_name}?`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         const res = await financeApi.deleteChartOfAccount(record.id);
         if (res.data.success) {

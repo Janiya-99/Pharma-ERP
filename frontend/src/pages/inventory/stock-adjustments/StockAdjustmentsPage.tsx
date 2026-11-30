@@ -17,6 +17,7 @@ import ApproveStockAdjustmentModal from "./ApproveStockAdjustmentModal";
 import RejectStockAdjustmentModal from "./RejectStockAdjustmentModal";
 import PostStockAdjustmentConfirmModal from "./PostStockAdjustmentConfirmModal";
 import { StockAdjustment } from "../../../types/inventory";
+import { confirmAction } from "../../../utils/alerts";
 
 const StockAdjustmentsPage = () => {
   const { hasPermission } = useAuth();
@@ -119,7 +120,7 @@ const StockAdjustmentsPage = () => {
   };
 
   const handleDelete = async (adjustment: StockAdjustment) => {
-    if (window.confirm(`Are you sure you want to delete adjustment ${adjustment.adjustment_number}?`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete adjustment ${adjustment.adjustment_number}?`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteStockAdjustment(adjustment.id);
         toast.success("Adjustment deleted successfully");

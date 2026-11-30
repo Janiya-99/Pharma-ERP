@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "../../../components/ui/select";
 import { TablePagination } from "../../../components/common/TablePagination";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 interface Category {
   id: number;
@@ -118,17 +119,15 @@ const CustomersPage: React.FC = () => {
   }, [activeSoftware, filters]);
 
   const handleDelete = async (id: number, name: string) => {
-    if (!window.confirm(`Are you sure you want to delete customer "${name}"?`))
+    if (!(await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete customer "${name}"?`, confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await invoiceCenterApi.deleteCustomer(id);
       fetchCustomers();
     } catch (err: any) {
       console.error("Delete customer error:", err);
-      alert(
-        err.response?.data?.message ||
-          "Cannot delete customer. They might have active transactions."
-      );
+      notifyError(err.response?.data?.message ||
+          "Cannot delete customer. They might have active transactions.");
     }
   };
 

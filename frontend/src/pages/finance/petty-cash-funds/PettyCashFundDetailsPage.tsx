@@ -5,6 +5,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import FinancePageHeader from "../../../components/finance/FinancePageHeader";
 import PettyCashBalanceCard from "../../../components/finance/PettyCashBalanceCard";
 import { MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function PettyCashFundDetailsPage() {
   const { id } = useParams();
@@ -36,12 +37,12 @@ export default function PettyCashFundDetailsPage() {
   }, [id, activeSoftware]);
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this petty cash fund?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this petty cash fund?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deletePettyCashFund(id);
         navigate("/admin/finance/petty-cash-funds");
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

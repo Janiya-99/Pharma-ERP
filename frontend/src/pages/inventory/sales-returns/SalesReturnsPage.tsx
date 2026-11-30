@@ -21,6 +21,7 @@ import {
 } from "components/inventory/SalesReturnBadges";
 import PermissionGuard from "auth/PermissionGuard";
 import { useAuth } from "auth/AuthContext";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 const SalesReturnsPage: React.FC = () => {
   const [data, setData] = useState<SalesReturn[]>([]);
@@ -61,16 +62,14 @@ const SalesReturnsPage: React.FC = () => {
   }, [page, limit, search, user?.active_software_code]);
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Are you sure you want to delete this sales return?"))
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this sales return?", confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await inventoryApi.deleteSalesReturn(id);
       fetchReturns();
     } catch (error) {
       console.error("Failed to delete", error);
-      alert(
-        "Failed to delete. Make sure it is draft or rejected and unposted."
-      );
+      notifyError("Failed to delete. Make sure it is draft or rejected and unposted.");
     }
   };
 

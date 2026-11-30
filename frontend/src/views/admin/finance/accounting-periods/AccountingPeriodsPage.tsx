@@ -8,6 +8,7 @@ import { Button } from "components/ui/button";
 import { Plus } from "lucide-react";
 import AccountingPeriodFormModal from "./AccountingPeriodFormModal";
 import { toast } from "react-hot-toast";
+import { confirmAction } from "../../../../utils/alerts";
 
 export default function AccountingPeriodsPage() {
   const [data, setData] = useState([]);
@@ -59,7 +60,7 @@ export default function AccountingPeriodsPage() {
 
   const handleClosePeriod = async (record: any) => {
     if (record.is_closed) return;
-    if (window.confirm(`Are you sure you want to close period ${record.period_name}? This action cannot be undone.`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to close period ${record.period_name}? This action cannot be undone.`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         const res = await financeApi.closeAccountingPeriod(record.id);
         if (res.data.success) {

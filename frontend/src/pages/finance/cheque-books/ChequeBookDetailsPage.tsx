@@ -5,6 +5,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import ChequeLeavesTable from "./ChequeLeavesTable";
 import { MdEdit, MdDelete, MdArrowBack } from "react-icons/md";
 import { toast } from "react-hot-toast";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function ChequeBookDetailsPage() {
   const { id } = useParams();
@@ -34,16 +35,16 @@ export default function ChequeBookDetailsPage() {
 
   const handleDelete = async () => {
     if (book.used_leaves > 0) {
-      alert("Cannot delete a cheque book that has used leaves.");
+      notifyError("Cannot delete a cheque book that has used leaves.");
       return;
     }
-    if (window.confirm("Are you sure you want to delete this cheque book?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this cheque book?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteChequeBook(id);
         toast.success("Cheque book deleted successfully");
         navigate("/admin/finance/cheque-books");
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

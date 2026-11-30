@@ -7,6 +7,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import { inventoryApi } from "../../../api/inventoryApi";
 import ProductCategoryFormModal from "./ProductCategoryFormModal";
 import ProductCategoryTree from "./ProductCategoryTree";
+import { confirmAction } from "../../../utils/alerts";
 
 const ProductCategoriesPage = () => {
   const { hasPermission } = useAuth();
@@ -54,7 +55,7 @@ const ProductCategoriesPage = () => {
   };
 
   const handleDelete = async (row: unknown) => {
-    if (window.confirm("Are you sure you want to delete this record?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this record?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteProductCategory(row.id);
         toast.success("Record deleted successfully");

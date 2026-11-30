@@ -30,6 +30,7 @@ type InvoicePrintFormat struct {
 	ShowQRCode           bool           `gorm:"default:false" json:"show_qr_code"`
 	TermsAndConditions   string         `gorm:"type:text" json:"terms_and_conditions"`
 	FooterNote           string         `gorm:"type:text" json:"footer_note"`
+	CanvasSchema         string         `gorm:"type:longtext" json:"canvas_schema"`
 	IsDefault            bool           `gorm:"default:false;index" json:"is_default"`
 	IsActive             bool           `gorm:"default:true;index" json:"is_active"`
 	CreatedBy            *uint64        `json:"created_by"`

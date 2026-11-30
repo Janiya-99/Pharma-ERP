@@ -12,6 +12,7 @@ import ApproveOpeningStockModal from "./ApproveOpeningStockModal";
 import RejectOpeningStockModal from "./RejectOpeningStockModal";
 import PostOpeningStockConfirmModal from "./PostOpeningStockConfirmModal";
 import { formatCurrency, formatNumber, formatDate, formatDateTime } from "lib/utils";
+import { confirmAction } from "../../../utils/alerts";
 
 const OpeningStockEntryDetailsPage = () => {
   const { id } = useParams();
@@ -42,7 +43,7 @@ const OpeningStockEntryDetailsPage = () => {
   };
 
   const handleDelete = async () => {
-    if (window.confirm("Are you sure you want to delete this draft entry?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this draft entry?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await inventoryApi.deleteOpeningStockEntry(id);
         toast.success("Entry deleted successfully");

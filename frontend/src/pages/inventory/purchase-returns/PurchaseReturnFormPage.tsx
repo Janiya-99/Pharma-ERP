@@ -14,6 +14,7 @@ import { PurchaseReturnLine } from "types/inventory";
 import PurchaseReturnLinesTable from "./PurchaseReturnLinesTable";
 import { PurchaseReturnTotalsCard, GRNLinkedReturnCard } from "components/inventory/PurchaseReturnCards";
 import PermissionGuard from "auth/PermissionGuard";
+import { notifyError } from "../../../utils/alerts";
 
 const PurchaseReturnFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -163,7 +164,7 @@ const PurchaseReturnFormPage: React.FC = () => {
       if (response.data?.success) {
         const pr = response.data.data;
         if (pr.posted_status !== "unposted" || !["draft", "rejected"].includes(pr.approval_status)) {
-          alert("This purchase return cannot be edited.");
+          notifyError("This purchase return cannot be edited.");
           navigate(`/inventory/purchase-returns/${pr.id}`);
           return;
         }
@@ -181,7 +182,7 @@ const PurchaseReturnFormPage: React.FC = () => {
       }
     } catch (error) {
       console.error("Failed to fetch PR", error);
-      alert("Failed to load return details.");
+      notifyError("Failed to load return details.");
       navigate("/inventory/purchase-returns");
     } finally {
       setLoading(false);
@@ -256,11 +257,11 @@ const PurchaseReturnFormPage: React.FC = () => {
 
   const handleSave = async () => {
     if (!branchId || !warehouseId || !supplierId) {
-      alert("Please fill all mandatory fields (Branch, Warehouse, Supplier)");
+      notifyError("Please fill all mandatory fields (Branch, Warehouse, Supplier)");
       return;
     }
     if (lines.length === 0) {
-      alert("Please add at least one line item");
+      notifyError("Please add at least one line item");
       return;
     }
     
@@ -268,16 +269,16 @@ const PurchaseReturnFormPage: React.FC = () => {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (!line.product_id) {
-        alert(`Line ${i + 1}: Product is required`);
+        notifyError(`Line ${i + 1}: Product is required`);
         return;
       }
       if (!line.return_quantity || Number(line.return_quantity) <= 0) {
-        alert(`Line ${i + 1}: Return quantity must be greater than 0`);
+        notifyError(`Line ${i + 1}: Return quantity must be greater than 0`);
         return;
       }
       if (line.available_quantity !== undefined && line.available_quantity !== null) {
         if (Number(line.return_quantity) > line.available_quantity) {
-           alert(`Line ${i + 1}: Return quantity exceeds available quantity`);
+           notifyError(`Line ${i + 1}: Return quantity exceeds available quantity`);
            return;
         }
       }
@@ -318,7 +319,7 @@ const PurchaseReturnFormPage: React.FC = () => {
       navigate("/inventory/purchase-returns");
     } catch (error) {
       console.error("Failed to save purchase return", error);
-      alert("Failed to save. Please check the inputs.");
+      notifyError("Failed to save. Please check the inputs.");
     } finally {
       setSaving(false);
     }

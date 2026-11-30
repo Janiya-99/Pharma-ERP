@@ -8,6 +8,7 @@ import { Plus, List, Network } from "lucide-react";
 import AccountClassificationFormModal from "./AccountClassificationFormModal";
 import AccountClassificationTree from "./AccountClassificationTree";
 import { toast } from "react-hot-toast";
+import { confirmAction } from "../../../../utils/alerts";
 
 export default function AccountClassificationsPage() {
   const [data, setData] = useState([]);
@@ -56,7 +57,7 @@ export default function AccountClassificationsPage() {
   };
 
   const handleDelete = async (record: any) => {
-    if (window.confirm(`Are you sure you want to delete ${record.name}?`)) {
+    if ((await confirmAction({ title: "Confirm Action", text: `Are you sure you want to delete ${record.name}?`, confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         const res = await financeApi.deleteAccountClassification(record.id);
         if (res.data.success) {

@@ -8,6 +8,7 @@ import ReconciliationStatusBadge from "../../../components/finance/Reconciliatio
 import MoneyDisplay from "../../../components/finance/MoneyDisplay";
 import { MdEdit, MdDelete, MdVisibility } from "react-icons/md";
 import { DataTableToolbar } from "../shared/DataTableToolbar";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function BankReconciliationsPage() {
   const navigate = useNavigate();
@@ -50,15 +51,15 @@ export default function BankReconciliationsPage() {
 
   const handleDelete = async (rec: unknown) => {
     if (rec.status !== "draft") {
-      alert("Only draft reconciliations can be deleted.");
+      notifyError("Only draft reconciliations can be deleted.");
       return;
     }
-    if (window.confirm("Are you sure you want to delete this draft reconciliation?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this draft reconciliation?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deleteBankReconciliation(rec.id);
         fetchReconciliations();
       } catch (err) {
-        alert("Failed to delete: " + (err.response?.data?.message || err.message));
+        notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
       }
     }
   };

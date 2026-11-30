@@ -31,6 +31,7 @@ type PrintFormatRequest struct {
 	ShowQRCode           bool                      `json:"show_qr_code"`
 	TermsAndConditions   string                    `json:"terms_and_conditions"`
 	FooterNote           string                    `json:"footer_note"`
+	CanvasSchema         string                    `json:"canvas_schema"`
 	IsDefault            bool                      `json:"is_default"`
 	IsActive             bool                      `json:"is_active"`
 	Fields               []PrintFormatFieldRequest `json:"fields"`

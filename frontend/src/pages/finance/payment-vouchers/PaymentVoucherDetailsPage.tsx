@@ -13,6 +13,7 @@ import SubmitVoucherModal from "../shared/SubmitVoucherModal";
 import ApproveVoucherModal from "../shared/ApproveVoucherModal";
 import RejectVoucherModal from "../shared/RejectVoucherModal";
 import PostVoucherConfirmModal from "../shared/PostVoucherConfirmModal";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 export default function PaymentVoucherDetailsPage() {
   const { id } = useParams();
@@ -52,12 +53,12 @@ export default function PaymentVoucherDetailsPage() {
     if (action === "edit") {
       navigate(`/admin/finance/payment-vouchers/${vch.id}/edit`);
     } else if (action === "delete") {
-      if (window.confirm("Are you sure you want to delete this payment voucher?")) {
+      if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this payment voucher?", confirmText: "Yes, Continue", variant: "danger" }))) {
         try {
           await financeApi.deletePaymentVoucher(vch.id);
           navigate("/admin/finance/payment-vouchers");
         } catch (err) {
-          alert("Failed to delete: " + (err.response?.data?.message || err.message));
+          notifyError("Failed to delete: " + (err.response?.data?.message || err.message));
         }
       }
     } else {

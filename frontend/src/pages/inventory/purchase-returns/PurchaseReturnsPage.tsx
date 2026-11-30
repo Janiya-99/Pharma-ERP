@@ -20,6 +20,7 @@ import {
 } from "components/inventory/PurchaseReturnBadges";
 import PermissionGuard from "auth/PermissionGuard";
 import { useAuth } from "auth/AuthContext";
+import { confirmAction, notifyError } from "../../../utils/alerts";
 
 const PurchaseReturnsPage: React.FC = () => {
   const [data, setData] = useState<PurchaseReturn[]>([]);
@@ -60,18 +61,14 @@ const PurchaseReturnsPage: React.FC = () => {
   }, [page, limit, search, user?.active_software_code]);
 
   const handleDelete = async (id: number) => {
-    if (
-      !window.confirm("Are you sure you want to delete this purchase return?")
-    )
+    if (!(await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this purchase return?", confirmText: "Yes, Continue", variant: "danger" })))
       return;
     try {
       await inventoryApi.deletePurchaseReturn(id);
       fetchReturns();
     } catch (error) {
       console.error("Failed to delete", error);
-      alert(
-        "Failed to delete. Make sure it is draft or rejected and unposted."
-      );
+      notifyError("Failed to delete. Make sure it is draft or rejected and unposted.");
     }
   };
 

@@ -16,6 +16,7 @@ import PostPettyCashConfirmModal from "../petty-cash/shared/PostPettyCashConfirm
 import { toast } from "react-hot-toast";
 import { MdVisibility } from "react-icons/md";
 import { DataTableToolbar } from "../shared/DataTableToolbar";
+import { confirmAction } from "../../../utils/alerts";
 
 export default function PettyCashVouchersPage() {
   const navigate = useNavigate();
@@ -95,7 +96,7 @@ export default function PettyCashVouchersPage() {
   }, [filters, pagination.page, activeSoftware]);
 
   const handleDelete = async (id: string | number) => {
-    if (window.confirm("Are you sure you want to delete this petty cash voucher?")) {
+    if ((await confirmAction({ title: "Confirm Action", text: "Are you sure you want to delete this petty cash voucher?", confirmText: "Yes, Continue", variant: "danger" }))) {
       try {
         await financeApi.deletePettyCashVoucher(id);
         toast.success("Voucher deleted successfully");
