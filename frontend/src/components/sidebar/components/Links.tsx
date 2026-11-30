@@ -13,6 +13,8 @@ import {
   LogIn,
 } from "lucide-react";
 import type { ERPRoute, SubRoute } from "routes";
+import { useAuth } from "auth/AuthContext";
+import { humanizeLabel, isRouteVisibleForIndustry } from "config/industryNavigation";
 
 // Map child names to icons for the Control Center sidebar
 const CHILD_ICONS: Record<string, React.ReactNode> = {
@@ -31,6 +33,8 @@ export const SidebarLinks = ({
 }: {
   routes: ERPRoute[];
 }): JSX.Element => {
+  const { company, user } = useAuth();
+  const industry = company?.industry || user?.industry;
   const location = useLocation();
   const [openModule, setOpenModule] = useState<string | null>(() => {
     // Auto-open the module matching current path
@@ -60,6 +64,7 @@ export const SidebarLinks = ({
 
     children.forEach((child: any) => {
       if (child.hide) return; // Skip hidden routes
+      if (!isRouteVisibleForIndustry(industry, child.path)) return;
 
       if (child.section && child.section !== currentSection) {
         currentSection = child.section;
@@ -96,7 +101,7 @@ export const SidebarLinks = ({
                 >
                   {route.icon}
                 </span>
-                {route.name}
+                {humanizeLabel(industry, route.name)}
                 {active && (
                   <div className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500" />
                 )}
@@ -124,7 +129,7 @@ export const SidebarLinks = ({
               >
                 {route.icon}
               </span>
-              <span className="flex-1 text-left">{route.name}</span>
+              <span className="flex-1 text-left">{humanizeLabel(industry, route.name)}</span>
               <MdChevronRight
                 className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${
                   isOpen ? "rotate-90" : ""
@@ -176,7 +181,7 @@ export const SidebarLinks = ({
                                   {childIcon}
                                 </span>
                               )}
-                              <span>{child.name}</span>
+                              <span>{humanizeLabel(industry, child.name)}</span>
                               {childActive && (
                                 <div className="ml-auto h-1.5 w-1.5 rounded-full bg-indigo-500" />
                               )}

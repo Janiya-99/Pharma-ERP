@@ -15,6 +15,7 @@ import {
   Building2,
   Search,
   Bell,
+  Store,
   HelpCircle,
   LogOut,
   Check,
@@ -514,9 +515,26 @@ const Topbar = () => {
           </DropdownMenu>
         </div>
 
-        {/* 4. RIGHT GROUP: Divider, Actions, User Profile & Logout */}
+        {/* 4. RIGHT GROUP: Divider, POS Quick Access, Actions, User Profile & Logout */}
         <div className="flex items-center gap-2 md:gap-2.5 shrink-0">
           <div className="h-5 w-px bg-slate-200/80 mx-0.5 hidden lg:block" />
+
+          {/* Quick Access POS Button */}
+          <Tooltip delayDuration={150}>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => navigate("/pos")}
+                className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 active:scale-95 transition-all cursor-pointer"
+                aria-label="Open Fullscreen POS"
+              >
+                <Store className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">POS</span>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] text-white shadow-lg">
+              Open Fullscreen POS
+            </TooltipContent>
+          </Tooltip>
 
           {/* Quick Search */}
           <Tooltip delayDuration={150}>

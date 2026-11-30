@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { inventoryApi } from "@/api/inventoryApi";
+import { normalizeIndustry } from "@/config/industryNavigation";
 import { useAuth } from "@/auth/AuthContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -383,18 +384,47 @@ function InventoryPage({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { company, user } = useAuth();
+  const industryKey = normalizeIndustry(company?.industry || user?.industry);
+  const moduleMeta =
+    industryKey === "laundry"
+      ? {
+          tag: "Laundry & Plant Logistics",
+          quoteText:
+            "End-to-end garment tagging, plant station tracking, QC gates, and rack pickup.",
+          quoteAuthor: "Laundry Operations Control",
+        }
+      : industryKey === "retail"
+      ? {
+          tag: "Store & Stock Management",
+          quoteText: "Real-time SKU pricing, stock transfers, and counter replenishment.",
+          quoteAuthor: "Retail Operations",
+        }
+      : industryKey === "manufacturing"
+      ? {
+          tag: "Plant & Materials Management",
+          quoteText: "Raw material traceability, lot tracking, and production store control.",
+          quoteAuthor: "Manufacturing Operations",
+        }
+      : {
+          tag: "Pharmaceutical Supply Chain & Inventory",
+          quoteText:
+            "Strict batch traceability, cold-chain temperature monitoring, and FEFO inventory rotation.",
+          quoteAuthor: "Good Distribution Practices (GDP / NMRA)",
+        };
+
   return (
     <div className="w-full text-slate-900 animate-in fade-in-50 duration-300">
       <div className="flex w-full flex-col gap-5">
         <PageTitleCard
           title={title}
           description={description}
-          moduleTag="Pharmaceutical Supply Chain & Inventory"
+          moduleTag={moduleMeta.tag}
           icon={Icon}
           accent="indigo"
           quote={{
-            text: "Strict batch traceability, cold-chain temperature monitoring, and FEFO inventory rotation.",
-            author: "Good Distribution Practices (GDP / NMRA)"
+            text: moduleMeta.quoteText,
+            author: moduleMeta.quoteAuthor,
           }}
           actions={actions}
         />
@@ -1541,24 +1571,77 @@ export function SuppliersPage() {
 }
 
 export function ProductsPage() {
+  const { company, user } = useAuth();
+  const industryKey = normalizeIndustry(company?.industry || user?.industry);
+  const isLaundry = industryKey === "laundry";
+  const isPharma = industryKey === "pharmacy";
   const context = useInventoryContext();
   const { refs, refresh: refreshRefs } = useReferenceData();
   const list = useBackendList(inventoryApi.getProducts, { company_id: context.companyId, limit: 1000 }, !!context.companyId);
+
   const fields: FieldConfig[] = [
-    { name: "product_code", label: "Product Code", required: true },
-    { name: "product_name", label: "Product Name", required: true },
-    { name: "generic_name_id", label: "Generic Name", type: "select", options: makeOptions(refs.genericNames, ["generic_name"]) },
+    { name: "product_code", label: isLaundry ? "Service / Item Code" : "Product Code", required: true },
+    { name: "product_name", label: isLaundry ? "Service / Item Name" : "Product Name", required: true },
+    ...(isPharma
+      ? [{ name: "generic_name_id", label: "Generic Name", type: "select" as const, options: makeOptions(refs.genericNames, ["generic_name"]) }]
+      : []),
     { name: "product_category_id", label: "Category", type: "select", required: true, options: makeOptions(refs.categories, ["category_name"]) },
-    { name: "dosage_form_id", label: "Dosage Form", type: "select", options: makeOptions(refs.dosageForms, ["dosage_form_name"]) },
-    { name: "base_unit_id", label: "Unit", type: "select", required: true, options: makeOptions(refs.units, ["unit_name"]) },
-    { name: "manufacturer_id", label: "Manufacturer", type: "select", options: makeOptions(refs.manufacturers, ["manufacturer_name"]) },
+    ...(isPharma
+      ? [{ name: "dosage_form_id", label: "Dosage Form", type: "select" as const, options: makeOptions(refs.dosageForms, ["dosage_form_name"]) }]
+      : []),
+    { name: "base_unit_id", label: isLaundry ? "Pricing Unit (PCS / KG / SQFT)" : "Unit", type: "select", required: true, options: makeOptions(refs.units, ["unit_name"]) },
+    ...(isPharma
+      ? [{ name: "manufacturer_id", label: "Manufacturer", type: "select" as const, options: makeOptions(refs.manufacturers, ["manufacturer_name"]) }]
+      : []),
     { name: "barcode", label: "Barcode" },
-    { name: "strength", label: "Strength", placeholder: "e.g. 500 mg, 250 mg/5 ml" },
-    { name: "pack_size", label: "Pack Size", placeholder: "e.g. 10 tablets, 100 ml" },
-    { name: "product_type", label: "Product Type", type: "select", required: true, options: [{ label: "Medicine", value: "medicine" }, { label: "Medical Device", value: "medical_device" }, { label: "Other", value: "other" }] },
-    { name: "requires_batch_tracking", label: "Batch Tracking Required", type: "switch" },
-    { name: "requires_expiry_tracking", label: "Expiry Tracking Required", type: "switch" },
-    { name: "storage_condition", label: "Storage Condition", type: "select", options: [{ label: "Room Temperature", value: "room_temperature" }, { label: "Cold Storage", value: "cold_storage" }, { label: "Controlled", value: "controlled" }] },
+    ...(isPharma
+      ? [
+          { name: "strength", label: "Strength", placeholder: "e.g. 500 mg, 250 mg/5 ml" },
+          { name: "pack_size", label: "Pack Size", placeholder: "e.g. 10 tablets, 100 ml" },
+        ]
+      : []),
+    {
+      name: "product_type",
+      label: isLaundry ? "Service / Supply Type" : "Product Type",
+      type: "select",
+      required: true,
+      options: isLaundry
+        ? [
+            { label: "Laundry / Dry-Clean Service", value: "laundry_service" },
+            { label: "Detergent / Solvent", value: "chemical" },
+            { label: "Packaging / Hanger", value: "packaging" },
+            { label: "Other", value: "other" },
+          ]
+        : isPharma
+        ? [
+            { label: "Medicine", value: "medicine" },
+            { label: "Medical Device", value: "medical_device" },
+            { label: "Other", value: "other" },
+          ]
+        : [
+            { label: "Standard Item", value: "standard" },
+            { label: "Service", value: "service" },
+            { label: "Other", value: "other" },
+          ],
+    },
+    { name: "requires_batch_tracking", label: isLaundry ? "Garment Tag Tracking" : "Batch Tracking Required", type: "switch" },
+    ...(isPharma ? [{ name: "requires_expiry_tracking", label: "Expiry Tracking Required", type: "switch" as const }] : []),
+    {
+      name: "storage_condition",
+      label: isLaundry ? "Care / Handling Rule" : "Storage Condition",
+      type: "select",
+      options: isLaundry
+        ? [
+            { label: "Standard Wash / Press", value: "normal" },
+            { label: "Delicate / Cold Care", value: "cold_storage" },
+            { label: "Special Hydrocarbon Solvent", value: "controlled" },
+          ]
+        : [
+            { label: "Room Temperature", value: "room_temperature" },
+            { label: "Cold Storage", value: "cold_storage" },
+            { label: "Controlled", value: "controlled" },
+          ],
+    },
     { name: "reorder_level", label: "Reorder Level", type: "number" },
     { name: "reorder_quantity", label: "Reorder Quantity", type: "number" },
     { name: "status", label: "Status", type: "select", required: true, options: statusOptions },
@@ -1574,10 +1657,10 @@ export function ProductsPage() {
     barcode: "",
     strength: "",
     pack_size: "",
-    product_type: "medicine",
+    product_type: isLaundry ? "laundry_service" : isPharma ? "medicine" : "standard",
     requires_batch_tracking: true,
-    requires_expiry_tracking: true,
-    storage_condition: "room_temperature",
+    requires_expiry_tracking: isPharma,
+    storage_condition: isLaundry ? "normal" : "room_temperature",
     reorder_level: 0,
     reorder_quantity: 0,
     status: "active",
@@ -1585,8 +1668,14 @@ export function ProductsPage() {
 
   return (
     <BackendCrudPage
-      title="Products"
-      description="Manage product master records, pharma details, stock rules, and pricing."
+      title={isLaundry ? "Services & Supplies" : isPharma ? "Products" : "Catalog & Items"}
+      description={
+        isLaundry
+          ? "Manage laundry services (per piece, kg, sq.ft), care rules, and chemical supplies."
+          : isPharma
+          ? "Manage product master records, pharma details, stock rules, and pricing."
+          : "Manage item master records, pricing units, stock rules, and categories."
+      }
       icon={Package}
       rows={list.rows}
       loading={list.loading}
@@ -1597,12 +1686,12 @@ export function ProductsPage() {
       }}
       fields={fields}
       columns={[
-        { header: "Product Code", render: (row) => valueOf(row, ["product_code"]) },
-        { header: "Product Name", render: (row) => valueOf(row, ["product_name"]) },
-        { header: "Generic Name", render: (row) => valueOf(row, ["generic_name.generic_name", "generic_name"]) },
+        { header: isLaundry ? "Service Code" : "Product Code", render: (row) => valueOf(row, ["product_code"]) },
+        { header: isLaundry ? "Service / Item Name" : "Product Name", render: (row) => valueOf(row, ["product_name"]) },
+        ...(isPharma ? [{ header: "Generic Name", render: (row: any) => valueOf(row, ["generic_name.generic_name", "generic_name"]) }] : []),
         { header: "Category", render: (row) => valueOf(row, ["product_category.category_name", "category.category_name", "category_name"]) },
         { header: "Unit", render: (row) => valueOf(row, ["base_unit.unit_name", "unit.unit_name", "unit_name"]) },
-        { header: "Manufacturer", render: (row) => valueOf(row, ["manufacturer.manufacturer_name", "manufacturer_name"]) },
+        ...(isPharma ? [{ header: "Manufacturer", render: (row: any) => valueOf(row, ["manufacturer.manufacturer_name", "manufacturer_name"]) }] : []),
         { header: "Status", render: (row) => <StatusBadge status={row.status} /> },
       ]}
       defaults={defaults}
@@ -1626,7 +1715,7 @@ export function ProductsPage() {
       get={inventoryApi.getProductById}
       deactivate={inventoryApi.deactivateProduct}
       permissionContext={context}
-      addLabel="Add Product"
+      addLabel={isLaundry ? "Add Service / Supply" : "Add Product"}
       uniqueField="product_code"
       createPermission="inventory.product.create"
       updatePermission="inventory.product.update"

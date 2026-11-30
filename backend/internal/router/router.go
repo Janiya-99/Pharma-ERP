@@ -17,6 +17,7 @@ import (
 	financeModule "github.com/pixandco/erp-phrma/internal/finance"
 	inventoryModule "github.com/pixandco/erp-phrma/internal/inventory"
 	invoiceCenterRoutes "github.com/pixandco/erp-phrma/internal/invoicecenter/routes"
+	laundryModule "github.com/pixandco/erp-phrma/internal/laundry"
 	"github.com/pixandco/erp-phrma/internal/middleware"
 	platformAdmin "github.com/pixandco/erp-phrma/internal/platform/admin"
 	platformModels "github.com/pixandco/erp-phrma/internal/platform/models"
@@ -223,6 +224,12 @@ func Setup(
 		complianceGrp.Use(middleware.SoftwareAccessMiddleware())
 		complianceModule.SetupRoutes(complianceGrp, logger)
 		complianceGrp.GET("/countries", commonCtrl.GetCountries)
+
+		// Laundry & Kova POS routes
+		laundryGrp := v1.Group("/laundry")
+		laundryGrp.Use(middleware.CompanyAuthMiddleware(resolver))
+		laundryGrp.Use(middleware.BranchAccessMiddleware())
+		laundryModule.SetupRoutes(laundryGrp)
 
 		// Support Ticket & Helpdesk routes (accessible by authenticated tenant users)
 		parseCtxID := func(val interface{}) uint {

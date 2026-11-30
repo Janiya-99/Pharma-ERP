@@ -219,13 +219,50 @@ const SalesOrderDetailsPage: React.FC = () => {
                     {order.customer_reference_number || "-"}
                   </p>
                 </div>
-                {order.remarks && (
-                  <div className="md:col-span-3">
-                    <Separator className="mb-4" />
-                    <p className="text-muted-foreground">Remarks</p>
-                    <p>{order.remarks}</p>
-                  </div>
-                )}
+                {order.remarks && (() => {
+                  let parsed: Record<string, any> | null = null;
+                  try {
+                    const obj = JSON.parse(order.remarks);
+                    if (obj && typeof obj === "object") parsed = obj;
+                  } catch {
+                    parsed = null;
+                  }
+                  return (
+                    <div className="md:col-span-3">
+                      <Separator className="mb-4" />
+                      {parsed ? (
+                        <div className="flex flex-wrap gap-3">
+                          {parsed.payment_mode && (
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+                              <span className="text-[11px] font-medium text-slate-500">Payment Mode: </span>
+                              <span className="text-xs font-semibold text-slate-900">{String(parsed.payment_mode).replaceAll("_", " ")}</span>
+                            </div>
+                          )}
+                          {parsed.assembly_slot && (
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
+                              <span className="text-[11px] font-medium text-slate-500">Assembly Bin: </span>
+                              <span className="text-xs font-semibold text-slate-900">{parsed.assembly_slot}</span>
+                            </div>
+                          )}
+                          {parsed.rack_location && (
+                            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+                              <span className="text-[11px] font-medium text-emerald-700">Rack Location: </span>
+                              <span className="text-xs font-semibold text-emerald-900">{parsed.rack_location}</span>
+                            </div>
+                          )}
+                          {parsed.notes && (
+                            <div className="w-full text-xs text-slate-600">{parsed.notes}</div>
+                          )}
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-muted-foreground">Remarks</p>
+                          <p>{order.remarks}</p>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
 

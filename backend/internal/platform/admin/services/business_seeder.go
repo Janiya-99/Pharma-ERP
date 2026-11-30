@@ -9,6 +9,7 @@ import (
 	financeModels "github.com/pixandco/erp-phrma/internal/finance/models"
 	inventoryModels "github.com/pixandco/erp-phrma/internal/inventory/models"
 	invoiceModels "github.com/pixandco/erp-phrma/internal/invoicecenter/models"
+	"github.com/pixandco/erp-phrma/internal/laundry"
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
@@ -895,6 +896,12 @@ func SeedBusinessDataForCompany(
 				}
 				db.Create(&lines)
 			}
+		}
+	}
+
+	if tpl.Key == "laundry" {
+		if err := laundry.SeedLaundryHistory(db, companyID, branchID, userID, logger); err != nil {
+			logger.Warn("Laundry history seeder warning", zap.Error(err))
 		}
 	}
 

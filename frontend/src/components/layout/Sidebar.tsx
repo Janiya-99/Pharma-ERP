@@ -49,6 +49,7 @@ import { Sheet, SheetContent } from "../ui/sheet";
 import { useSidebarState } from "./AppLayout";
 import { controlCenterNavigation } from "../../config/controlCenterNavigation";
 import { resolveBusinessProfile, humanizeSidebarLabel } from "../../config/businessNavigation";
+import { isRouteVisibleForIndustry } from "../../config/industryNavigation";
 
 type MenuItem = {
   name: string;
@@ -360,6 +361,21 @@ const Sidebar = () => {
       icon: FileText,
       children: [
         {
+          name: "POS Counter",
+          path: "/pos",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
+          name: "Laundry Tracker",
+          path: "/laundry/orders",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
+          name: "Plant Floor Scanner",
+          path: "/laundry/plant-scanner",
+          permission: "invoice_center.sales_order.view",
+        },
+        {
           name: "Sales Orders",
           path: "/invoice-center/sales-orders",
           permission: "invoice_center.sales_order.view",
@@ -648,19 +664,25 @@ const Sidebar = () => {
     ];
   };
 
+  const industryRaw =
+    company?.industry ||
+    (typeof localStorage !== "undefined" ? localStorage.getItem("erp_business_type") : null);
+
   const filterMenusByPermission = (menuList: MenuItem[]): MenuItem[] => {
     return menuList
       .map((item) => {
-        // If it's a leaf node, check permission
+        // If it's a leaf node, check permission & industry visibility
         if (!item.children) {
+          if (item.path && !isRouteVisibleForIndustry(industryRaw, item.path)) return null;
           if (item.permission && !hasPermission(item.permission)) return null;
           return item;
         }
 
         // If it has children, recursively filter them
-        const filteredChildren = item.children.filter((child) => 
-          !child.permission || hasPermission(child.permission)
-        );
+        const filteredChildren = item.children.filter((child) => {
+          if (child.path && !isRouteVisibleForIndustry(industryRaw, child.path)) return false;
+          return !child.permission || hasPermission(child.permission);
+        });
 
         if (filteredChildren.length === 0) {
           // Hide parent if all children are restricted and it doesn't have a path
@@ -672,9 +694,7 @@ const Sidebar = () => {
       .filter(Boolean) as MenuItem[];
   };
 
-  const businessProfile = resolveBusinessProfile(
-    company?.industry || (typeof localStorage !== "undefined" ? localStorage.getItem("erp_business_type") : null)
-  );
+  const businessProfile = resolveBusinessProfile(industryRaw);
 
   const rawMenus = filterMenusByPermission(getMenus());
   const menus = rawMenus.map((item) => ({

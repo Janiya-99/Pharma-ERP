@@ -34,3 +34,4 @@ func TestValidateOrderPackGate(t *testing.T) {
 		t.Fatal("expected QC_FAILED item to block assembly gate")
 	}
 }
+

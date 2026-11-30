@@ -123,3 +123,4 @@ func ValidateOrderPackGate(itemStatuses []string) error {
 	}
 	return nil
 }
+

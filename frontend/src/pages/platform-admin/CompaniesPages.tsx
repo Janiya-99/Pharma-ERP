@@ -719,6 +719,7 @@ export const CompanyEditPage = () => {
             onChange={(e) => setCompany({ ...company, industry: e.target.value })}
             className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-indigo-500 text-sm"
           >
+            <option value="laundry">Laundry & Dry-Cleaning</option>
             <option value="manufacturing">Manufacturing & Production</option>
             <option value="retail_ecommerce">Retail & E-Commerce</option>
             <option value="wholesale_distribution">Wholesale & Distribution</option>

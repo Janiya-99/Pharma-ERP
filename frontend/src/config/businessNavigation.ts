@@ -1,4 +1,5 @@
 export type BusinessTypeId =
+  | "laundry"
   | "manufacturing"
   | "retail_ecommerce"
   | "wholesale_distribution"
@@ -18,6 +19,47 @@ export interface BusinessTypeProfile {
 }
 
 export const BUSINESS_TYPE_PROFILES: Record<BusinessTypeId, BusinessTypeProfile> = {
+  laundry: {
+    id: "laundry",
+    name: "Laundry & Dry-Cleaning",
+    shortName: "Laundry",
+    description:
+      "Single-store or hub-and-spoke laundry & dry-cleaning with garment tagging, plant station tracking, QC, assembly & rack pickup.",
+    recommendedModules: [
+      "CONTROL_CENTER",
+      "INVOICE_CENTER",
+      "INVENTORY",
+      "FINANCE",
+      "COMPLIANCE_CENTER",
+    ],
+    moduleLabels: {
+      CONTROL_CENTER: "Control Center",
+      INVENTORY: "Plant & Logistics",
+      INVOICE_CENTER: "Counter & POS",
+      COMPLIANCE_CENTER: "Quality & Aging",
+      FINANCE: "Finance",
+    },
+    sidebarGroupOverrides: {
+      "Product Master": "Services & Supplies",
+      Warehouses: "Branches, Stations & Racks",
+      "Stock Movement": "Branch Manifests & Tags",
+      "Sales Orders": "Laundry Orders",
+      "Sales Invoices": "Bills & Receipts",
+    },
+    sidebarItemOverrides: {
+      Products: "Services & Supplies",
+      Batches: "Garment Tags",
+      "Product Batches": "Garment Tags",
+      Warehouses: "Branches & Plant",
+      "Stock Transfers": "Branch Manifests",
+      "Stock Ledger": "Tag Movement Log",
+      "Sales Orders": "Laundry Orders",
+      "Sales Invoices": "Bills & Invoices",
+      "Customer Receipts": "Payments & Advances",
+      "Batch Hold": "QC Hold & Rework",
+      "Batch Recall": "Damage & Lost Claims",
+    },
+  },
   manufacturing: {
     id: "manufacturing",
     name: "Manufacturing & Production",
@@ -260,6 +302,9 @@ export function resolveBusinessProfile(industryOrId?: string | null): BusinessTy
 
   if (normalized in BUSINESS_TYPE_PROFILES) {
     return BUSINESS_TYPE_PROFILES[normalized as BusinessTypeId];
+  }
+  if (normalized.includes("laundry") || normalized.includes("dry_clean") || normalized.includes("dry clean") || normalized.includes("wash")) {
+    return BUSINESS_TYPE_PROFILES.laundry;
   }
   if (normalized.includes("manufactur") || normalized.includes("production") || normalized.includes("bom")) {
     return BUSINESS_TYPE_PROFILES.manufacturing;
