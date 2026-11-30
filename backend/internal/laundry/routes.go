@@ -18,5 +18,6 @@ func SetupRoutes(rg *gin.RouterGroup) {
 	rg.POST("/manifests/:id/receive", HandleReceiveManifest)
 
 	rg.GET("/aging", HandleUnclaimedAging)
+	rg.GET("/racks", HandleListRacks)
 }
 

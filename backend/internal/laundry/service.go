@@ -1052,3 +1052,43 @@ func GetUnclaimedAging(db *gorm.DB, companyID uint64) (map[string]interface{}, e
 		"days_90_plus": bucket90,
 	}, nil
 }
+
+func ListRacks(db *gorm.DB, companyID uint64) ([]map[string]interface{}, error) {
+	var locs []inventoryModels.WarehouseLocation
+	if err := db.Where("company_id = ? AND status = ? AND (location_code LIKE 'RACK%' OR (rack <> '' AND rack <> 'STN' AND rack <> 'ASM'))", companyID, "active").
+		Order("location_code ASC").Find(&locs).Error; err != nil {
+		return nil, err
+	}
+
+	// Find currently occupied racks from active READY_FOR_PICKUP / RACKED_AT_BRANCH orders
+	var activeOrders []invoiceModels.SalesOrder
+	db.Where("company_id = ? AND order_status IN ?", companyID, []string{OrderStatusReadyForPickup, OrderStatusRackedAtBranch}).
+		Find(&activeOrders)
+
+	occupiedBy := make(map[string]string)
+	for _, o := range activeOrders {
+		var meta OrderMeta
+		if err := json.Unmarshal([]byte(o.Remarks), &meta); err == nil && meta.RackLocation != "" {
+			occupiedBy[strings.ToLower(strings.TrimSpace(meta.RackLocation))] = o.SalesOrderNumber
+		}
+	}
+
+	result := make([]map[string]interface{}, 0, len(locs))
+	for _, l := range locs {
+		occOrder := occupiedBy[strings.ToLower(strings.TrimSpace(l.LocationCode))]
+		if occOrder == "" {
+			occOrder = occupiedBy[strings.ToLower(strings.TrimSpace(l.LocationName))]
+		}
+		result = append(result, map[string]interface{}{
+			"id":            l.ID,
+			"location_code": l.LocationCode,
+			"location_name": l.LocationName,
+			"rack":          l.Rack,
+			"shelf":         l.Shelf,
+			"bin":           l.Bin,
+			"is_free":       occOrder == "",
+			"occupied_by":   occOrder,
+		})
+	}
+	return result, nil
+}

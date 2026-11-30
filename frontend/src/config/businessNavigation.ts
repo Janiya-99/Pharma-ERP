@@ -50,7 +50,7 @@ export const BUSINESS_TYPE_PROFILES: Record<BusinessTypeId, BusinessTypeProfile>
       Products: "Services & Supplies",
       Batches: "Garment Tags",
       "Product Batches": "Garment Tags",
-      Warehouses: "Branches & Plant",
+      Warehouses: "Racks & Plant Locations",
       "Stock Transfers": "Branch Manifests",
       "Stock Ledger": "Tag Movement Log",
       "Sales Orders": "Laundry Orders",

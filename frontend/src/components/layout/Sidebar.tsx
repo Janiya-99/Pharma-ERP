@@ -49,7 +49,7 @@ import { Sheet, SheetContent } from "../ui/sheet";
 import { useSidebarState } from "./AppLayout";
 import { controlCenterNavigation } from "../../config/controlCenterNavigation";
 import { resolveBusinessProfile, humanizeSidebarLabel } from "../../config/businessNavigation";
-import { isRouteVisibleForIndustry } from "../../config/industryNavigation";
+import { isRouteVisibleForIndustry, normalizeIndustry } from "../../config/industryNavigation";
 
 type MenuItem = {
   name: string;
@@ -1001,8 +1001,8 @@ const Sidebar = () => {
         )}
       </nav>
 
-      {/* Regulatory Scope Selector (as featured in Compliance reference screenshot) */}
-      {(isMobile || effectiveExpanded) && (
+      {/* Regulatory Scope Selector (Pharmacy / NMRA only) */}
+      {(isMobile || effectiveExpanded) && normalizeIndustry(industryRaw) === "pharmacy" && (
         <div className="mx-3 mb-2 p-2 rounded-xl border border-slate-200/80 bg-slate-50/70 backdrop-blur-xs flex flex-col gap-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Regulatory Scope

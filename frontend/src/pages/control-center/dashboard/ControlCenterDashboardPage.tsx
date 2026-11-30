@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { getControlDashboardSummary, getBlockedIPs, unblockIP } from "../../../api/controlApi";
+import { useAuth } from "../../../auth/AuthContext";
+import { normalizeIndustry } from "../../../config/industryNavigation";
 import { DashboardHeroCard } from "../../../components/common/DashboardHeroCard";
 import { DashboardAiAnalysisSection } from "../../../components/common/DashboardAiAnalysisSection";
 import {
@@ -1662,64 +1664,118 @@ const ControlCenterDashboardPage: React.FC = () => {
       </div>
 
       {/* ── BOTTOM BANNER ROW: 3 Cards ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
-        {/* Card 1: Female Pharmacist Hero Card */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs group min-h-[170px] flex flex-col justify-end p-6 bg-slate-900">
-          <img
-            src="/doctor-banner.jpg"
-            alt="Healthcare communities"
-            className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent pointer-events-none" />
-          <div className="relative z-10 text-white space-y-1.5">
-            <h3 className="text-base font-bold tracking-tight leading-snug">
-              Reliable supply. Healthier communities.
-            </h3>
-            <p className="text-[11px] text-slate-200 leading-relaxed max-w-[280px]">
-              Empowering pharmacy distribution with smarter operations for a healthier tomorrow.
-            </p>
-            <div className="pt-2">
-              <button className="px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md text-xs font-bold transition-all duration-200 flex items-center gap-1.5">
-                Our Mission <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+      {(() => {
+        const { company, user } = useAuth();
+        const industryKey = normalizeIndustry(company?.industry || user?.industry);
+        const isPharma = industryKey === "pharmacy";
+        const bannerCopy =
+          industryKey === "laundry"
+            ? {
+                c1Title: "Every garment tagged. Zero mix-ups.",
+                c1Desc: "Dual-level order & garment tracking from counter intake through central plant QC and rack pickup.",
+                c1Btn: "Open POS Counter",
+                c1Link: "/pos",
+                c2Quote: "Precision garment care, strict QC gates, and on-time delivery build lasting customer trust.",
+                c2Author: company?.company_name || "LaundryFlow ERP",
+                c3Quote: "Faster turnaround today, happier repeat customers tomorrow.",
+                c3Author: "Laundry & Plant Operations",
+                c3Link: "/laundry/orders",
+              }
+            : industryKey === "retail"
+            ? {
+                c1Title: "Fast checkout. Real-time stock.",
+                c1Desc: "Unified POS billing, multi-branch inventory, and instant customer settlement.",
+                c1Btn: "Open POS",
+                c1Link: "/pos",
+                c2Quote: "Operational clarity across every counter and warehouse drives sustainable retail growth.",
+                c2Author: company?.company_name || "RetailFlow ERP",
+                c3Quote: "Smarter inventory replenishment today, higher margins tomorrow.",
+                c3Author: "Retail Operations",
+                c3Link: "/invoice-center/dashboard",
+              }
+            : {
+                c1Title: "Reliable supply. Healthier communities.",
+                c1Desc: "Empowering pharmacy distribution with smarter operations for a healthier tomorrow.",
+                c1Btn: "Our Mission",
+                c1Link: "/inventory/dashboard",
+                c2Quote: "Operational excellence in healthcare creates stronger, healthier communities.",
+                c2Author: "PharmaERP",
+                c3Quote: "A more reliable supply chain today, for a healthier tomorrow.",
+                c3Author: "Healthcare Operations",
+                c3Link: "/compliance/dashboard",
+              };
+
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+            {/* Card 1 */}
+            <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs group min-h-[170px] flex flex-col justify-end p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+              {isPharma && (
+                <img
+                  src="/doctor-banner.jpg"
+                  alt="Healthcare communities"
+                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent pointer-events-none" />
+              <div className="relative z-10 text-white space-y-1.5">
+                <h3 className="text-base font-bold tracking-tight leading-snug">
+                  {bannerCopy.c1Title}
+                </h3>
+                <p className="text-[11px] text-slate-200 leading-relaxed max-w-[280px]">
+                  {bannerCopy.c1Desc}
+                </p>
+                <div className="pt-2">
+                  <Link
+                    to={bannerCopy.c1Link}
+                    className="inline-flex w-fit px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white text-white hover:text-slate-900 backdrop-blur-md text-xs font-bold transition-all duration-200 items-center gap-1.5"
+                  >
+                    {bannerCopy.c1Btn} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2 */}
+            <div className="rounded-2xl p-6 border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/60 shadow-xs flex flex-col justify-between">
+              <div className="text-3xl font-serif text-indigo-400 select-none leading-none">“</div>
+              <blockquote className="text-sm font-semibold text-slate-800 leading-relaxed -mt-1">
+                {bannerCopy.c2Quote}
+              </blockquote>
+              <div className="flex items-center justify-between pt-4 border-t border-indigo-100/80 text-xs">
+                <span className="font-bold text-indigo-600">— {bannerCopy.c2Author}</span>
+                <span className="text-indigo-400 font-serif text-sm">✦</span>
+              </div>
+            </div>
+
+            {/* Card 3 */}
+            <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs group min-h-[170px] flex flex-col justify-between p-6 bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950">
+              {isPharma && (
+                <img
+                  src="/pharmacist-banner.jpg"
+                  alt="Pharmacy inventory inspection"
+                  className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/70 to-transparent pointer-events-none" />
+              <div className="relative z-10 text-3xl font-serif text-emerald-300 select-none leading-none">“</div>
+              <div className="relative z-10 text-white space-y-3">
+                <blockquote className="text-xs font-semibold leading-relaxed text-slate-100">
+                  {bannerCopy.c3Quote}
+                </blockquote>
+                <div className="flex items-center justify-between pt-2 border-t border-white/20 text-xs">
+                  <span className="text-emerald-300 font-medium text-[11px]">— {bannerCopy.c3Author}</span>
+                  <Link
+                    to={bannerCopy.c3Link}
+                    className="text-white hover:text-emerald-200 font-bold text-[11px] flex items-center gap-1"
+                  >
+                    Explore Insights →
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-
-        {/* Card 2: Healthcare Operational Quote in soft violet gradient */}
-        <div className="rounded-2xl p-6 border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/60 shadow-xs flex flex-col justify-between">
-          <div className="text-3xl font-serif text-indigo-400 select-none leading-none">“</div>
-          <blockquote className="text-sm font-semibold text-slate-800 leading-relaxed -mt-1">
-            Operational excellence in healthcare creates stronger, healthier communities.
-          </blockquote>
-          <div className="flex items-center justify-between pt-4 border-t border-indigo-100/80 text-xs">
-            <span className="font-bold text-indigo-600">— PharmaERP</span>
-            <span className="text-indigo-400 font-serif text-sm">✦</span>
-          </div>
-        </div>
-
-        {/* Card 3: Male Pharmacist Quote / Insight Card */}
-        <div className="relative rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs group min-h-[170px] flex flex-col justify-between p-6 bg-emerald-950">
-          <img
-            src="/pharmacist-banner.jpg"
-            alt="Pharmacy inventory inspection"
-            className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/70 to-transparent pointer-events-none" />
-          <div className="relative z-10 text-3xl font-serif text-emerald-300 select-none leading-none">“</div>
-          <div className="relative z-10 text-white space-y-3">
-            <blockquote className="text-xs font-semibold leading-relaxed text-slate-100">
-              A more reliable supply chain today, for a healthier tomorrow.
-            </blockquote>
-            <div className="flex items-center justify-between pt-2 border-t border-white/20 text-xs">
-              <span className="text-emerald-300 font-medium text-[11px]">— Healthcare Operations</span>
-              <button className="text-white hover:text-emerald-200 font-bold text-[11px] flex items-center gap-1">
-                Explore Insights →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        );
+      })()}
     </div>
   );
 };

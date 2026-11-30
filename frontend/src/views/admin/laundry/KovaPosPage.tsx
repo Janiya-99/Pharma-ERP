@@ -30,6 +30,14 @@ import {
   LayoutGrid,
   List,
   Grid2x2,
+  Waves,
+  Flame,
+  Layers,
+  FlaskConical,
+  BedDouble,
+  Footprints,
+  Wallet,
+  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "auth/AuthContext";
@@ -49,6 +57,7 @@ import { Label } from "components/ui/label";
 import { Separator } from "components/ui/separator";
 import { ScrollArea } from "components/ui/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "components/ui/tabs";
+import { DatePicker } from "components/ui/date-picker";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +82,35 @@ interface CartLine {
   brand: string;
   damage_notes: string;
   stain_notes: string;
+}
+
+function getServiceVisual(name: string, category: string) {
+  const s = `${name} ${category}`.toLowerCase();
+  if (s.includes("carpet") || s.includes("curtain")) {
+    return { Icon: Layers, bg: "bg-amber-50", text: "text-amber-600" };
+  }
+  if (s.includes("duvet") || s.includes("comforter") || s.includes("bed")) {
+    return { Icon: BedDouble, bg: "bg-sky-50", text: "text-sky-600" };
+  }
+  if (s.includes("shoe") || s.includes("sneaker")) {
+    return { Icon: Footprints, bg: "bg-orange-50", text: "text-orange-600" };
+  }
+  if (s.includes("solvent") || s.includes("detergent") || s.includes("stain")) {
+    return { Icon: FlaskConical, bg: "bg-emerald-50", text: "text-emerald-600" };
+  }
+  if (s.includes("steam") || s.includes("press") || s.includes("iron")) {
+    return { Icon: Flame, bg: "bg-rose-50", text: "text-rose-600" };
+  }
+  if (s.includes("wash") || s.includes("fold")) {
+    return { Icon: Waves, bg: "bg-cyan-50", text: "text-cyan-600" };
+  }
+  if (s.includes("polybag") || s.includes("hanger") || s.includes("pack")) {
+    return { Icon: Package, bg: "bg-slate-100", text: "text-slate-600" };
+  }
+  if (s.includes("dry clean") || s.includes("suit") || s.includes("shirt") || s.includes("saree") || s.includes("gown") || s.includes("blazer")) {
+    return { Icon: Shirt, bg: "bg-indigo-50", text: "text-indigo-600" };
+  }
+  return { Icon: Sparkles, bg: "bg-violet-50", text: "text-violet-600" };
 }
 
 export default function KovaPosPage() {
@@ -101,6 +139,7 @@ export default function KovaPosPage() {
   const [selectedCustomerId, setSelectedCustomerId] = useState<number>(0);
 
   const [express, setExpress] = useState(false);
+  const [orderNotes, setOrderNotes] = useState("");
   const [dueDate, setDueDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 2);
@@ -253,10 +292,11 @@ export default function KovaPosPage() {
       return;
     }
 
-    const walkinNote =
+    const walkinPart =
       customerMode === "walkin" && (walkinName || walkinPhone)
         ? `Walk-in: ${walkinName || "Guest"} ${walkinPhone ? `(${walkinPhone})` : ""}`
-        : undefined;
+        : "";
+    const combinedNotes = [walkinPart, orderNotes.trim()].filter(Boolean).join(" | ") || undefined;
 
     try {
       setSubmitting(true);
@@ -271,7 +311,7 @@ export default function KovaPosPage() {
         advance_amount:
           paymentMode === "PARTIAL_ADVANCE" ? Number(advanceAmount) || 0 : 0,
         discount,
-        notes: walkinNote,
+        notes: combinedNotes,
         items: cart.map((l) => ({
           product_id: l.product.id,
           quantity: l.quantity,
@@ -305,6 +345,7 @@ export default function KovaPosPage() {
       setAdvanceAmount("");
       setWalkinName("");
       setWalkinPhone("");
+      setOrderNotes("");
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Failed to complete order");
     } finally {
@@ -321,7 +362,7 @@ export default function KovaPosPage() {
   ];
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-slate-50/90 text-slate-900">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-50/90 text-slate-900">
       {/* Top POS Header Bar */}
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
         <div className="flex items-center gap-3">
@@ -456,11 +497,11 @@ export default function KovaPosPage() {
         </div>
       </header>
 
-      {/* Main Split-Pane Workspace */}
-      <div className="grid flex-1 grid-cols-1 gap-5 p-4 lg:grid-cols-12 lg:p-6">
-        {/* LEFT: Search, Categories & Service Grid */}
-        <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
-          <Card className="border-slate-200/80 bg-white p-4 shadow-xs">
+      {/* Main Split-Pane Workspace (Left Scrollable, Right Fixed) */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-hidden p-4 lg:grid-cols-12 lg:p-5">
+        {/* LEFT: Fixed Search/Categories + Scrollable Service Grid */}
+        <div className="flex min-h-0 flex-col gap-4 lg:col-span-7 xl:col-span-8">
+          <Card className="shrink-0 border-slate-200/80 bg-white p-4 shadow-xs">
             <div className="relative mb-3">
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
@@ -477,22 +518,27 @@ export default function KovaPosPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
-                {categories.map((cat) => (
-                  <Button
-                    key={cat}
-                    type="button"
-                    size="sm"
-                    variant={activeCategory === cat ? "default" : "secondary"}
-                    onClick={() => setActiveCategory(cat)}
-                    className={
-                      activeCategory === cat
-                        ? "h-8 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
-                        : "h-8 rounded-lg bg-slate-100 px-3 text-xs font-medium text-slate-600 hover:bg-slate-200"
-                    }
-                  >
-                    {cat === "ALL" ? "All Services" : cat}
-                  </Button>
-                ))}
+                {categories.map((cat) => {
+                  const vis = getServiceVisual(cat, cat);
+                  const CatIcon = cat === "ALL" ? LayoutGrid : vis.Icon;
+                  return (
+                    <Button
+                      key={cat}
+                      type="button"
+                      size="sm"
+                      variant={activeCategory === cat ? "default" : "secondary"}
+                      onClick={() => setActiveCategory(cat)}
+                      className={
+                        activeCategory === cat
+                          ? "h-8 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white hover:bg-slate-800"
+                          : "h-8 rounded-lg bg-slate-100 px-3 text-xs font-medium text-slate-600 hover:bg-slate-200"
+                      }
+                    >
+                      <CatIcon className="mr-1.5 h-3.5 w-3.5" />
+                      {cat === "ALL" ? "All Services" : cat}
+                    </Button>
+                  );
+                })}
               </div>
 
               <Tabs
@@ -514,6 +560,7 @@ export default function KovaPosPage() {
             </div>
           </Card>
 
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
           {loading ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -597,6 +644,8 @@ export default function KovaPosPage() {
               {filteredProducts.map((item) => {
                 const displayPrice = item.price * multiplier;
                 const qtyInCart = cartQtyByProduct[item.id] || 0;
+                const vis = getServiceVisual(item.product_name, item.category_name);
+                const SvcIcon = vis.Icon;
                 return (
                   <button
                     key={item.id}
@@ -615,23 +664,24 @@ export default function KovaPosPage() {
                     )}
 
                     <div>
-                      <div className="mb-2 flex items-center justify-between">
+                      <div className="mb-3 flex items-center justify-between">
+                        <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${vis.bg} ${vis.text}`}>
+                          <SvcIcon className="h-4.5 w-4.5" />
+                        </div>
                         <Badge
                           variant="secondary"
                           className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
                         >
                           {item.unit_code || "PCS"}
                         </Badge>
-                        <span className="text-[11px] text-slate-400">
-                          {item.product_code}
-                        </span>
                       </div>
                       <p className="line-clamp-2 text-sm font-semibold leading-snug text-slate-800 group-hover:text-indigo-700">
                         {item.product_name}
                       </p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">{item.product_code}</p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-2.5">
+                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
                       <span className="text-sm font-bold tabular-nums text-slate-900">
                         LKR {displayPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </span>
@@ -644,10 +694,11 @@ export default function KovaPosPage() {
               })}
             </div>
           )}
+          </div>
         </div>
 
-        {/* RIGHT: Walk-in / Loyal Customer & Ticket Settlement */}
-        <Card className="flex flex-col overflow-hidden border-slate-200/80 bg-white shadow-sm lg:col-span-5 xl:col-span-4">
+        {/* RIGHT: Fixed Walk-in / Loyal Customer & Ticket Settlement */}
+        <Card className="flex h-full min-h-0 flex-col overflow-hidden border-slate-200/80 bg-white shadow-sm lg:col-span-5 xl:col-span-4">
           {/* Customer Type Switcher (Walk-in vs Loyal / B2B) */}
           <div className="border-b border-slate-100 p-4">
             <Tabs
@@ -725,22 +776,31 @@ export default function KovaPosPage() {
             )}
 
             {isLaundry && (
-              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Clock className="h-3.5 w-3.5" /> Promised Due Date
-                </span>
-                <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700"
+              <div className="mt-3 space-y-2 border-t border-slate-100 pt-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                    <Clock className="h-3.5 w-3.5" /> Promised Due Date
+                  </span>
+                  <DatePicker
+                    value={dueDate}
+                    onChange={setDueDate}
+                    clearable={false}
+                    aria-label="Promised Due Date"
+                    triggerClassName="h-8 w-[150px] rounded-lg border-slate-200 bg-white text-xs font-medium"
+                  />
+                </div>
+                <Input
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  placeholder="Order remark / delivery instruction (optional)"
+                  className="h-8 rounded-lg border-slate-200 text-xs"
                 />
               </div>
             )}
           </div>
 
           {/* Cart Items */}
-          <ScrollArea className="flex-1 p-4" style={{ maxHeight: "340px" }}>
+          <ScrollArea className="min-h-0 flex-1 p-4">
             {cart.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
@@ -863,12 +923,12 @@ export default function KovaPosPage() {
             <div className="mb-3 grid grid-cols-2 gap-1.5">
               {(
                 [
-                  ["PAID", "Pay Now"],
-                  ["PARTIAL_ADVANCE", "Partial Advance"],
-                  ["PAY_ON_PICKUP", "Pay on Pickup"],
-                  ["B2B_CREDIT", "B2B Credit"],
+                  ["PAID", "Pay Now", CheckCircle2],
+                  ["PARTIAL_ADVANCE", "Partial Advance", Wallet],
+                  ["PAY_ON_PICKUP", "Pay on Pickup", Clock],
+                  ["B2B_CREDIT", "B2B Credit", Building2],
                 ] as const
-              ).map(([mode, label]) => (
+              ).map(([mode, label, ModeIcon]) => (
                 <Button
                   key={mode}
                   type="button"
@@ -881,6 +941,7 @@ export default function KovaPosPage() {
                       : "h-8 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-600"
                   }
                 >
+                  <ModeIcon className="mr-1.5 h-3.5 w-3.5" />
                   {label}
                 </Button>
               ))}

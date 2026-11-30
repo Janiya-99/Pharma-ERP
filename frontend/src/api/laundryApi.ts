@@ -139,5 +139,10 @@ export const laundryApi = {
     const res = await apiClient.get("/laundry/aging");
     return res.data?.data || { days_30_plus: [], days_60_plus: [], days_90_plus: [] };
   },
+
+  listRacks: async () => {
+    const res = await apiClient.get("/laundry/racks");
+    return res.data?.data || [];
+  },
 };
 

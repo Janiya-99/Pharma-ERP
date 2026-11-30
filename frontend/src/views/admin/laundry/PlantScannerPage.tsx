@@ -75,7 +75,7 @@ export default function PlantScannerPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-88px)] bg-slate-50/80 p-4 md:p-6">
+    <div className="w-full bg-slate-50/80 p-4 md:p-6 pb-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-xs">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">

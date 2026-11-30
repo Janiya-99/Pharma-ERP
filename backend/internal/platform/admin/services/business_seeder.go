@@ -485,8 +485,18 @@ func SeedBusinessDataForCompany(
 	}
 
 	var coaIDs []uint64
-	var bankAccID uint64
-	for _, acc := range tpl.COAAccounts {
+	var bankAccID, cashAccID, revAccID, payAccID uint64
+	coaByCode := make(map[string]uint64)
+
+	allDefs := append([]coaDef{}, tpl.COAAccounts...)
+	allDefs = append(allDefs,
+		coaDef{"111001", "Customer Receivables", "Trade Receivables", "Debit", false, false, true},
+		coaDef{"211001", "Customer Advance Deposits", "Current Liabilities", "Credit", false, false, false},
+		coaDef{"221001", "Output Tax / VAT Payable", "Current Liabilities", "Credit", false, false, false},
+		coaDef{"402001", "Sales Discounts & Rebates", "Sales Revenue", "Debit", false, false, false},
+	)
+
+	for _, acc := range allDefs {
 		clsID := getClassID(acc.Classification)
 		var existing financeModels.ChartOfAccount
 		if err := db.Where("company_id = ? AND account_code = ?", companyID, acc.Code).First(&existing).Error; err != nil {
@@ -504,14 +514,22 @@ func SeedBusinessDataForCompany(
 			}
 			if err := db.Create(&coa).Error; err == nil {
 				coaIDs = append(coaIDs, coa.ID)
+				coaByCode[acc.Code] = coa.ID
 				if acc.IsBank && bankAccID == 0 {
 					bankAccID = coa.ID
+				}
+				if acc.IsCash && cashAccID == 0 {
+					cashAccID = coa.ID
 				}
 			}
 		} else {
 			coaIDs = append(coaIDs, existing.ID)
+			coaByCode[acc.Code] = existing.ID
 			if existing.IsBankAccount && bankAccID == 0 {
 				bankAccID = existing.ID
+			}
+			if existing.IsCashAccount && cashAccID == 0 {
+				cashAccID = existing.ID
 			}
 		}
 	}
@@ -520,10 +538,69 @@ func SeedBusinessDataForCompany(
 		db.Where("company_id = ?", companyID).Find(&allCOA)
 		for _, a := range allCOA {
 			coaIDs = append(coaIDs, a.ID)
+			coaByCode[a.AccountCode] = a.ID
 			if a.IsBankAccount && bankAccID == 0 {
 				bankAccID = a.ID
 			}
+			if a.IsCashAccount && cashAccID == 0 {
+				cashAccID = a.ID
+			}
 		}
+	}
+
+	// Auto-configure Invoice Center Finance Settings using business-specific COA accounts
+	revAccID = coaByCode["401001"]
+	if revAccID == 0 && len(coaIDs) > 0 {
+		revAccID = coaIDs[0]
+	}
+	arAccID := coaByCode["111001"]
+	if arAccID == 0 {
+		arAccID = revAccID
+	}
+	payAccID = coaByCode["201001"]
+	if payAccID == 0 {
+		payAccID = arAccID
+	}
+	if cashAccID == 0 {
+		cashAccID = coaByCode["101001"]
+	}
+	if bankAccID == 0 {
+		bankAccID = coaByCode["101002"]
+	}
+	discAccID := coaByCode["402001"]
+	if discAccID == 0 {
+		discAccID = revAccID
+	}
+	taxAccID := coaByCode["221001"]
+	if taxAccID == 0 {
+		taxAccID = payAccID
+	}
+	advAccID := coaByCode["211001"]
+	if advAccID == 0 {
+		advAccID = payAccID
+	}
+
+	var existingFinSet int64
+	db.Model(&invoiceModels.InvoiceCenterFinanceSetting{}).Where("company_id = ? AND is_active = ?", companyID, true).Count(&existingFinSet)
+	if existingFinSet == 0 && arAccID > 0 && revAccID > 0 {
+		_ = db.Create(&invoiceModels.InvoiceCenterFinanceSetting{
+			CompanyID:                     companyID,
+			AccountsReceivableAccountID:   arAccID,
+			SalesRevenueAccountID:         revAccID,
+			SalesDiscountAccountID:        &discAccID,
+			OutputTaxAccountID:            &taxAccID,
+			CreditNoteAdjustmentAccountID: revAccID,
+			DebitNoteIncomeAccountID:      revAccID,
+			CashAccountID:                 &cashAccID,
+			BankTransferAccountID:         &bankAccID,
+			ChequeClearingAccountID:       &bankAccID,
+			CardClearingAccountID:         &bankAccID,
+			OnlinePaymentAccountID:        &bankAccID,
+			OtherReceiptAccountID:         &cashAccID,
+			CustomerAdvanceAccountID:      &advAccID,
+			IsActive:                      true,
+			CreatedBy:                     &userID,
+		}).Error
 	}
 
 	// 2. Seed Financial Years 2023..2026 & 48 Accounting Periods

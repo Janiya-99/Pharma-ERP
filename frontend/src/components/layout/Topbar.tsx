@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../../auth/AuthContext";
+import { resolveBusinessProfile } from "../../config/businessNavigation";
 import {
   LayoutGrid,
   Home,
@@ -144,25 +145,58 @@ const Topbar = () => {
   const { mobileOpen, setMobileOpen, desktopExpanded, setDesktopExpanded } = useSidebarState();
   const { toggleCopilot } = useAiCopilot();
 
-  const permittedModules = useMemo(() => {
-    if (user?.user_type === "super_admin") return ALL_MODULES;
-    if (!softwareModules || softwareModules.length === 0) return ALL_MODULES;
+  const businessProfile = useMemo(
+    () =>
+      resolveBusinessProfile(
+        company?.industry ||
+          (typeof localStorage !== "undefined" ? localStorage.getItem("erp_business_type") : null)
+      ),
+    [company?.industry]
+  );
 
-    return ALL_MODULES.filter((m) => {
-      if (m.code === "LOGISTICS") {
-        return softwareModules.some(
-          (sm: any) => (sm.software_code || sm.code) === "INVENTORY"
-        );
-      }
-      return softwareModules.some((sm: any) => {
-        const c = sm.software_code || sm.code;
-        return (
-          c === m.code ||
-          (m.code === "COMPLIANCE_CENTER" && (c === "COMPLIANCE" || c === "COMPLIANCE_CENTER"))
-        );
-      });
+  const permittedModules = useMemo(() => {
+    const base =
+      user?.user_type === "super_admin" || !softwareModules || softwareModules.length === 0
+        ? ALL_MODULES
+        : ALL_MODULES.filter((m) => {
+            if (m.code === "LOGISTICS") {
+              return softwareModules.some(
+                (sm: any) => (sm.software_code || sm.code) === "INVENTORY"
+              );
+            }
+            return softwareModules.some((sm: any) => {
+              const c = sm.software_code || sm.code;
+              return (
+                c === m.code ||
+                (m.code === "COMPLIANCE_CENTER" && (c === "COMPLIANCE" || c === "COMPLIANCE_CENTER"))
+              );
+            });
+          });
+
+    return base.map((m) => {
+      const customName =
+        m.code === "LOGISTICS"
+          ? businessProfile.id === "laundry"
+            ? "Racks & Branches"
+            : m.name
+          : businessProfile.moduleLabels[m.code] || m.name;
+
+      const customDesc =
+        businessProfile.id === "laundry"
+          ? m.code === "INVENTORY"
+            ? "Plant Stations, Garment Tags & Racks"
+            : m.code === "INVOICE_CENTER"
+            ? "POS Counter, Laundry Orders & Receipts"
+            : m.code === "COMPLIANCE_CENTER"
+            ? "QC Hold, Damage Claims & Unclaimed Aging"
+            : m.code === "LOGISTICS"
+            ? "Central Plant & Retail Branch Racks"
+            : m.desc
+          : m.desc;
+
+      return { ...m, name: customName, desc: customDesc };
     });
-  }, [softwareModules, user?.user_type]);
+  }, [softwareModules, user?.user_type, businessProfile]);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");

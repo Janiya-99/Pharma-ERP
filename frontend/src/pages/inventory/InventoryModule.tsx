@@ -548,7 +548,7 @@ function DataGrid({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
       {/* Top animated linear progress bar during background loading / filter updates */}
       {loading && (
         <div className="absolute top-0 inset-x-0 h-0.5 bg-slate-100 overflow-hidden z-20">

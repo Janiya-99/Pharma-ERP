@@ -233,3 +233,16 @@ func HandleUnclaimedAging(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": res})
 }
 
+func HandleListRacks(c *gin.Context) {
+	db, companyID, _, _, ok := getCtx(c)
+	if !ok {
+		return
+	}
+	racks, err := ListRacks(db, companyID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"success": true, "data": racks})
+}
+
