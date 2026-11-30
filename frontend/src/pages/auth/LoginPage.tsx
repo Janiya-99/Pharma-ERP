@@ -136,27 +136,29 @@ const LoginPage = () => {
           </div>
         </div>
 
-        {/* Bottom Industries Strip */}
-        <div className="relative z-10 px-10 pb-7 pt-4">
-          <p className="text-[11px] font-medium text-white/85 mb-2.5">
-            Tailored for modern enterprises
-          </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold tracking-wide text-white/95">
-            <span>Manufacturing</span>
-            <span className="text-white/40">•</span>
-            <span>Retail</span>
-            <span className="text-white/40">•</span>
-            <span>Wholesale</span>
-            <span className="text-white/40">•</span>
-            <span>Consulting</span>
-            <span className="text-white/40">•</span>
-            <span>Construction</span>
+        {/* Bottom Industries Glass Strip */}
+        <div className="relative z-10 px-8 pb-7 pt-4">
+          <div className="rounded-2xl bg-slate-950/35 backdrop-blur-md border border-white/20 px-5 py-3.5 shadow-lg">
+            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-white/80 mb-1.5">
+              Tailored for modern enterprises
+            </p>
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs font-semibold tracking-wide text-white">
+              <span>Manufacturing</span>
+              <span className="text-white/40">•</span>
+              <span>Retail</span>
+              <span className="text-white/40">•</span>
+              <span>Wholesale</span>
+              <span className="text-white/40">•</span>
+              <span>Consulting</span>
+              <span className="text-white/40">•</span>
+              <span>Construction</span>
+            </div>
           </div>
         </div>
       </div>
 
       {/* RIGHT PANEL — Symmetrical 50% Alabaster Login Workspace */}
-      <div className="flex-1 lg:w-1/2 relative bg-[#FAF9F6] lg:rounded-l-[32px] lg:-ml-7 shadow-[-16px_0_48px_rgba(15,23,42,0.08)] flex flex-col justify-between overflow-y-auto px-8 sm:px-12 lg:px-16 py-8">
+      <div className="flex-1 lg:w-1/2 relative bg-[#FAF9F6] lg:rounded-l-[32px] lg:-ml-7 shadow-[-16px_0_48px_rgba(15,23,42,0.08)] flex flex-col justify-between overflow-y-auto lg:overflow-hidden px-8 sm:px-12 lg:px-14 py-5">
         {/* Repeating Hexagon Honeycomb Pattern Overlay */}
         <div
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -188,22 +190,22 @@ const LoginPage = () => {
         </div>
 
         {/* Top Spacer (No Language Selector) */}
-        <div className="h-6 shrink-0" />
+        <div className="h-1 shrink-0" />
 
-        {/* Centered Symmetrical Login Form */}
-        <div className="w-full max-w-[380px] mx-auto my-auto py-6 relative z-10">
-          <div className="text-center space-y-2 mb-7">
-            <div className="flex justify-center mb-3 lg:hidden">
-              <BrandHexEmblem className="h-11 w-11" />
+        {/* Centered Symmetrical Glassmorphic Login Card */}
+        <div className="w-full max-w-[410px] mx-auto my-auto p-6 rounded-3xl bg-white/65 backdrop-blur-2xl border border-white/90 shadow-[0_24px_60px_-15px_rgba(10,30,64,0.10)] ring-1 ring-slate-900/5 relative z-10">
+          <div className="text-center space-y-1.5 mb-5">
+            <div className="flex justify-center mb-2 lg:hidden">
+              <BrandHexEmblem className="h-10 w-10" />
             </div>
-            <h2 className="font-serif text-[32px] font-semibold tracking-tight text-[#0A1E40]">
+            <h2 className="font-serif text-[28px] font-semibold tracking-tight text-[#0A1E40]">
               Welcome back
             </h2>
-            <p className="text-[13.5px] text-slate-500">
+            <p className="text-[13px] text-slate-500">
               Sign in to access your enterprise workspace
             </p>
-            <div className="hidden lg:flex justify-center pt-3.5">
-              <BrandHexEmblem className="h-11 w-11 drop-shadow-xs" />
+            <div className="hidden lg:flex justify-center pt-2">
+              <BrandHexEmblem className="h-10 w-10 drop-shadow-xs" />
             </div>
           </div>
 
@@ -232,7 +234,7 @@ const LoginPage = () => {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="Corporate Email / Username"
-                  className="w-full h-12 pl-10 pr-4 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
+                  className="w-full h-12 pl-10 pr-4 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
                 />
               </div>
             </div>
@@ -253,7 +255,7 @@ const LoginPage = () => {
                   onChange={handleChange}
                   onKeyUp={handlePasswordKeyEvent}
                   placeholder="Password"
-                  className="w-full h-12 pl-10 pr-11 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
+                  className="w-full h-12 pl-10 pr-11 rounded-xl bg-white/85 backdrop-blur-md border border-slate-200/90 text-sm text-slate-900 placeholder:text-slate-400 shadow-2xs focus:outline-none focus:border-[#0A1E40] focus:ring-2 focus:ring-[#0A1E40]/10 transition-all"
                 />
                 <button
                   type="button"
@@ -302,7 +304,7 @@ const LoginPage = () => {
             <button
               type="button"
               onClick={() => navigate("/platform-admin/login")}
-              className="w-full h-11 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full h-11 rounded-xl bg-white/75 hover:bg-white backdrop-blur-md border border-slate-200/90 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer"
             >
               <Building2 className="h-4 w-4 text-[#0A1E40]" />
               <span>Platform Admin Portal</span>
@@ -311,8 +313,8 @@ const LoginPage = () => {
         </div>
 
         {/* Bottom 4-Column Highlights + Footer (Symmetrical Alignment) */}
-        <div className="w-full max-w-[560px] mx-auto pt-4 relative z-10">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-slate-200/80 text-[11px]">
+        <div className="w-full max-w-[560px] mx-auto pt-3 relative z-10 shrink-0">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 pb-3.5 border-b border-slate-200/80 text-[11px]">
             <div>
               <p className="font-bold text-[#0A1E40]">Inventory &amp; WMS</p>
               <p className="text-slate-500 mt-0.5 leading-snug">
