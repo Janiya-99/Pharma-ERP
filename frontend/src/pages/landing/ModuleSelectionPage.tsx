@@ -130,6 +130,8 @@ export const ModuleSelectionPage = () => {
       ? softwareModules.map((m: any) => m.software_code)
       : ["CONTROL_CENTER", "FINANCE", "INVENTORY", "INVOICE_CENTER", "COMPLIANCE_CENTER"];
 
+  const isLaundry = String(company?.industry || "").toLowerCase().includes("laundry");
+
   const cards = activeList.map((code: string) => {
     const meta = MODULE_META[code] || {
       code,
@@ -140,17 +142,41 @@ export const ModuleSelectionPage = () => {
       accentText: "text-slate-700",
       tag: "Module",
     };
+
+    let desc = meta.desc;
+    if (isLaundry) {
+      if (code === "INVENTORY") {
+        desc = "Manage garment intake, wash cycles, plant stock, and branch transfers.";
+      } else if (code === "INVOICE_CENTER") {
+        desc = "Handle counter POS orders, customer bills, receipts, and print templates.";
+      } else if (code === "COMPLIANCE_CENTER") {
+        desc = "Track unclaimed aging, quality inspections, damage logs, and facility audits.";
+      }
+    }
+
     return {
       ...meta,
+      desc,
       displayName: businessProfile.moduleLabels[code] || meta.defaultName,
     };
   });
 
+  const gridColsClass =
+    cards.length === 5
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      : cards.length === 4
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F4F7FB] via-[#F8FAFC] to-[#EEF2F7] flex flex-col font-sans text-slate-800">
-      {/* Clean Glassmorphic Topbar */}
-      <header className="sticky top-0 z-30 h-16 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-xl px-6 sm:px-10">
-        <div className="max-w-6xl mx-auto h-full flex items-center justify-between gap-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-[#EEF2F9] via-[#F6F8FC] to-[#E9EFF8] flex flex-col font-sans text-slate-800 overflow-x-hidden">
+      {/* Subtle Ambient Glass Background Orbs */}
+      <div className="pointer-events-none fixed -top-24 -left-24 h-96 w-96 rounded-full bg-indigo-200/35 blur-3xl" />
+      <div className="pointer-events-none fixed bottom-0 right-0 h-96 w-96 rounded-full bg-sky-200/35 blur-3xl" />
+
+      {/* Clean Full-Width Glassmorphic Topbar */}
+      <header className="sticky top-0 z-30 h-16 w-full border-b border-white/80 bg-white/75 backdrop-blur-xl px-6 sm:px-10 lg:px-14 shadow-2xs">
+        <div className="w-full h-full flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-[#0A1E40] text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0">
               {companyInitials}
@@ -201,10 +227,10 @@ export const ModuleSelectionPage = () => {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-6 sm:px-10 py-8 flex flex-col justify-between gap-8">
+      {/* Full-Width Main Content */}
+      <main className="relative z-10 flex-1 w-full px-6 sm:px-10 lg:px-14 py-7 flex flex-col justify-between gap-7">
         {/* Clean Header Card */}
-        <section className="rounded-2xl bg-white/75 backdrop-blur-xl border border-white/90 shadow-sm ring-1 ring-slate-900/5 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section className="rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_8px_30px_rgb(15,23,42,0.04)] ring-1 ring-slate-900/5 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-indigo-600">
               <Building2 className="h-3.5 w-3.5" />
@@ -227,8 +253,8 @@ export const ModuleSelectionPage = () => {
           )}
         </section>
 
-        {/* Symmetrical 3-Column Module Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Symmetrical Full-Width Module Grid */}
+        <section className={`grid ${gridColsClass} gap-5 w-full`}>
           {cards.map((mod) => {
             const Icon = mod.icon;
             const isSwitching = switching === mod.code;
@@ -239,7 +265,7 @@ export const ModuleSelectionPage = () => {
                 type="button"
                 disabled={isSwitching}
                 onClick={() => handleModuleClick(mod.code)}
-                className="group relative text-left rounded-2xl bg-white/80 backdrop-blur-xl border border-slate-200/80 p-6 shadow-xs hover:shadow-lg hover:border-indigo-300/80 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[210px] cursor-pointer"
+                className="group relative text-left rounded-2xl bg-white/75 backdrop-blur-2xl border border-white/90 p-6 shadow-[0_8px_30px_rgb(15,23,42,0.04)] ring-1 ring-slate-900/5 hover:bg-white/95 hover:shadow-[0_20px_40px_rgb(79,70,229,0.10)] hover:ring-indigo-300/70 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between min-h-[235px] cursor-pointer"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-4">
