@@ -84,11 +84,12 @@ jobs:
       - name: Execute Remote SSH Deployment
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.SERVER_HOST || 'erp.pixandco.lk' }}
-          username: ${{ secrets.SERVER_USER || 'deploy' }}
+          host: ${{ secrets.SERVER_HOST || '172.255.210.203' }}
+          username: ${{ secrets.SERVER_USER || 'root' }}
           password: ${{ secrets.SERVER_PASSWORD }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || 22 }}
+          timeout: 60s
           script_stop: true
           command_timeout: 30m
           script: |
