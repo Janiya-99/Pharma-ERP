@@ -122,7 +122,7 @@ func (r *CompanyResolver) GetOrCreateCompanyDBConnection(company models.Platform
 	)
 
 	newDB, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
+		Logger: logger.Default.LogMode(logger.Warn),
 	})
 
 	if err != nil {
@@ -153,15 +153,14 @@ func (r *CompanyResolver) GetOrCreateCompanyDBConnection(company models.Platform
 		sqlDB.SetConnMaxLifetime(5 * time.Minute)
 	}
 
-	// Run migrations (skip if requested or in production)
-	skipMigrations := os.Getenv("SKIP_MIGRATIONS") == "true" || r.cfg.App.Env == "production"
+	// Run migrations only when explicitly requested or when the tenant DB is uninitialized (missing users table).
+	hasUsersTable := newDB.Migrator().HasTable("users")
+	skipMigrations := os.Getenv("SKIP_MIGRATIONS") == "true" || r.cfg.App.Env == "production" || hasUsersTable
 	if !skipMigrations {
 		if err := companyMigrations.RunCompanyMigrations(newDB, r.logger); err != nil {
 			r.logger.Error("Failed to run migrations for company database", zap.String("db_name", company.DatabaseName), zap.Error(err))
 			return nil, err
 		}
-	} else {
-		r.logger.Info("Skipping company migrations on connection", zap.String("db_name", company.DatabaseName))
 	}
 
 	r.dbs[company.DatabaseName] = newDB
