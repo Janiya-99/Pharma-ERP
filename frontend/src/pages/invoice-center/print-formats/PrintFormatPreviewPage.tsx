@@ -17,6 +17,25 @@ export default function PrintFormatPreviewPage() {
   const [format, setFormat] = useState<InvoicePrintFormat>(
     createDefaultPrintFormat()
   );
+  const [invoiceDoc, setInvoiceDoc] = useState<any | null>(null);
+
+  useEffect(() => {
+    invoiceCenterApi
+      .getSalesInvoices({ limit: 1 })
+      .then((res) => {
+        const list = res.data?.data?.items || res.data?.data || [];
+        if (Array.isArray(list) && list.length > 0) {
+          return invoiceCenterApi.getSalesInvoiceById(list[0].id);
+        }
+        return null;
+      })
+      .then((detailRes) => {
+        if (detailRes) {
+          setInvoiceDoc(detailRes.data?.data || detailRes.data || null);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (id === "draft") {
@@ -82,6 +101,7 @@ export default function PrintFormatPreviewPage() {
         format={format}
         company={company}
         branch={activeBranch}
+        invoiceDoc={invoiceDoc}
       />
     </div>
   );

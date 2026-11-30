@@ -39,6 +39,8 @@ type businessTemplate struct {
 func normalizeBusinessKey(industry string) string {
 	s := strings.ToLower(strings.TrimSpace(industry))
 	switch {
+	case strings.Contains(s, "laundry") || strings.Contains(s, "dry_clean") || strings.Contains(s, "dry clean") || strings.Contains(s, "wash"):
+		return "laundry"
 	case strings.Contains(s, "manufactur") || strings.Contains(s, "production"):
 		return "manufacturing"
 	case strings.Contains(s, "retail") || strings.Contains(s, "commerce"):
@@ -57,6 +59,61 @@ func normalizeBusinessKey(industry string) string {
 func getBusinessTemplate(industry string) businessTemplate {
 	key := normalizeBusinessKey(industry)
 	switch key {
+	case "laundry":
+		return businessTemplate{
+			Key:            "laundry",
+			WarehouseNames: []string{"Central Processing Plant", "Colombo 03 Retail Counter", "Nugegoda Drop-off Branch"},
+			CategoryNames:  []string{"Dry Cleaning", "Wash & Fold", "Steam Press", "Carpets & Curtains", "Detergents & Solvents"},
+			ProductNames: []string{
+				"Dry Clean - Men's 2pc Suit", "Dry Clean - Men's Shirt", "Dry Clean - Silk Saree",
+				"Dry Clean - Blazer / Coat", "Dry Clean - Evening Gown", "Dry Clean - Winter Jacket",
+				"Wash & Fold - Regular (Per KG)", "Wash & Fold - Bedding & Linen (Per KG)", "Wash & Iron - Casual Shirt",
+				"Wash & Iron - Trousers / Denim", "Steam Press Only - Shirt", "Steam Press Only - Saree",
+				"Steam Press Only - Trouser", "Carpet Deep Clean (Per Sq.Ft)", "Curtain Wash & Press (Per Sq.Ft)",
+				"Comforter / Duvet King Wash", "Wedding Dress Preservation", "Leather & Suede Jacket Clean",
+				"Sneaker / Shoe Deep Clean", "Soft Toy Sanitization", "Stain Removal Pre-Spot Treatment",
+				"Express Same-Day Surcharge", "Eco-Solvent Hydrocarbon 20L", "Enzyme Laundry Detergent 25L",
+				"Polybag & Hanger Pack (100s)",
+			},
+			CustomerNames: []string{
+				"Cinnamon Grand Hotel (B2B)", "Galle Face Hotel (B2B)", "Kingsbury Corporate Suites (B2B)",
+				"Nawaloka Hospital Linen (B2B)", "Lanka Hospitals Ward Care (B2B)", "Shangri-La Residences (B2B)",
+				"Amaya Resorts & Spa (B2B)", "Jetwing City Colombo (B2B)", "Kasun Perera",
+				"Dilani Jayawardena", "Rohan Wickramasinghe", "Nimali Fernando",
+				"Tharindu Silva", "Ayesha De Mel", "Pradeep Kumara",
+				"Sanduni Rajapaksha", "Nuwan Bandara", "Chathuri Gunawardena",
+				"Malith Senanayake", "Hashini Karunaratne", "Dinuka Rathnayake",
+				"Kavindi Wijesinghe", "Suresh Mendis", "Ishara Ranasinghe",
+				"Ravindu Herath",
+			},
+			SupplierNames: []string{
+				"Seitz Chemical Solutions", "Kreussler Textile Care", "Ecolab Commercial Laundry",
+				"Diversey Industrial Detergents", "Electrolux Laundry Parts", "Girbau Plant Supplies",
+				"Lanka Polybag & Packaging", "Ceylon Hanger & Tag Co", "HydroSolvent Distributors",
+				"ProPress Steam Supplies", "Avery Dennison Tagging", "WashTech Boiler Chemicals",
+				"Star Textile Stain Removers", "Metro Fleet Van Services", "Apex Water Softeners",
+			},
+			CustomerType: "retail",
+			ProductType:  "laundry_service",
+			COAAccounts: []coaDef{
+				{"101001", "Counter Cash Float", "Cash and Cash Equivalents", "Debit", true, false, false},
+				{"101002", "Laundry Merchant Bank", "Cash and Cash Equivalents", "Debit", false, true, false},
+				{"121001", "Detergent & Packaging Store", "Inventory", "Debit", false, false, true},
+				{"151001", "Plant Washers & Dryers", "Property Plant and Equipment", "Debit", false, false, false},
+				{"201001", "Chemical Supplier Payables", "Trade Payables", "Credit", false, false, true},
+				{"401001", "Dry Cleaning & Laundry Revenue", "Sales Revenue", "Credit", false, false, false},
+				{"401002", "Express Surcharge Revenue", "Sales Revenue", "Credit", false, false, false},
+				{"501001", "Solvent & Detergent Cost", "Cost of Goods Sold", "Debit", false, false, false},
+				{"501002", "Plant Steam, Water & Power", "Operating Expenses", "Debit", false, false, false},
+			},
+			JournalMemos: []string{
+				"Monthly eco-solvent & detergent replenishment",
+				"Central plant boiler & steam press maintenance",
+				"B2B hotel linen contract monthly settlement",
+				"Retail branch pickup van fuel & route expense",
+				"Customer garment damage claim adjustment",
+			},
+		}
 	case "manufacturing":
 		return businessTemplate{
 			Key:            "manufacturing",

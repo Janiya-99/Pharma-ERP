@@ -2,7 +2,7 @@ import type { InvoicePrintFormat } from "../../../types/invoice-center";
 import { documentTypes } from "./printFormatDefaults";
 import {
   type CanvasSchema,
-  DEFAULT_SAMPLE_MERGE_DATA,
+  buildDocumentMergeContext,
   mergeTemplateVariables,
 } from "./PrintCanvasTypes";
 import { QrCode, Sparkles } from "lucide-react";
@@ -12,6 +12,7 @@ type Props = {
   zoom?: number;
   company?: Record<string, any> | null;
   branch?: Record<string, any> | null;
+  invoiceDoc?: any | null;
 };
 
 const sampleLines: Record<string, Record<string, string>> = {
@@ -80,6 +81,7 @@ export function PrintFormatLayoutPreview({
   zoom = 82,
   company,
   branch,
+  invoiceDoc,
 }: Props) {
   const visibleFields = [...(format.fields || [])]
     .filter((field) => field.is_visible)
@@ -97,11 +99,11 @@ export function PrintFormatLayoutPreview({
       const MM_TO_PX = 3.7795275591;
       const scale = zoom / 100;
       const page = schema.pages?.[0];
-      const mergeData = {
-        ...DEFAULT_SAMPLE_MERGE_DATA,
-        "company.name": companyName,
-        "company.branch": branch?.branch_name || DEFAULT_SAMPLE_MERGE_DATA["company.branch"],
-      };
+      const { mergeData, lineItems } = buildDocumentMergeContext(
+        invoiceDoc || null,
+        company,
+        branch
+      );
       if (page) {
         return (
           <div className="flex justify-center overflow-auto py-4">
@@ -210,19 +212,30 @@ export function PrintFormatLayoutPreview({
                           </tr>
                         </thead>
                         <tbody>
-                          <tr className="border-b border-slate-200">
-                            {(block.columns || []).map((col) => (
-                              <td
-                                key={col.field}
-                                style={{ textAlign: col.align }}
-                                className="px-2 py-1.5 text-slate-700"
-                              >
-                                {(sampleLines[format.document_type] || sampleLines.sales_invoice)[
-                                  col.field
-                                ] || "—"}
-                              </td>
-                            ))}
-                          </tr>
+                          {(lineItems.length > 0
+                            ? lineItems
+                            : [
+                                {
+                                  line_no: "—",
+                                  product_name: "No created invoice lines available",
+                                  quantity: "0",
+                                  unit_price: "0.00",
+                                  line_total: "0.00",
+                                },
+                              ]
+                          ).map((row, idx) => (
+                            <tr key={idx} className="border-b border-slate-200">
+                              {(block.columns || []).map((col) => (
+                                <td
+                                  key={col.field}
+                                  style={{ textAlign: col.align }}
+                                  className="px-2 py-1.5 text-slate-700"
+                                >
+                                  {(row as any)[col.field] || "—"}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
                         </tbody>
                       </table>
                     )}

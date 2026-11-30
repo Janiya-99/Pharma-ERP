@@ -135,6 +135,91 @@ export const DEFAULT_SAMPLE_MERGE_DATA: Record<string, string> = {
   "totals.balance": "LKR 103,900.00",
 };
 
+export interface MergedLineRow {
+  line_no: string;
+  product_code: string;
+  product_name: string;
+  quantity: string;
+  unit_price: string;
+  discount_amount: string;
+  tax_amount: string;
+  line_total: string;
+}
+
+const fmtMoney = (val: any) => {
+  const num = Number(val || 0);
+  return Number.isNaN(num)
+    ? "0.00"
+    : num.toLocaleString("en-LK", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+};
+
+const fmtDate = (val?: string | null) => {
+  if (!val) return "—";
+  const d = new Date(val);
+  return Number.isNaN(d.getTime())
+    ? String(val)
+    : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+/**
+ * Builds merge variables and line-item rows from a real created invoice/document + company/branch.
+ */
+export function buildDocumentMergeContext(
+  doc: any | null,
+  company?: Record<string, any> | null,
+  branch?: Record<string, any> | null
+): { mergeData: Record<string, string>; lineItems: MergedLineRow[] } {
+  const mergeData: Record<string, string> = {
+    "company.name":
+      company?.company_name || company?.legal_name || "Your Company",
+    "company.branch": branch?.branch_name || "Main Branch",
+    "company.phone": company?.company_phone || company?.phone || "—",
+    "company.email": company?.company_email || company?.email || "—",
+    "company.tax_id":
+      company?.tax_number || company?.registration_number || "—",
+
+    "customer.name": doc?.customer?.customer_name || "No Invoice Selected",
+    "customer.code": doc?.customer?.customer_code || "—",
+    "customer.address": doc?.customer?.billing_address || "—",
+    "customer.phone": doc?.customer?.primary_contact_number || "—",
+
+    "doc.number": doc?.invoice_number || doc?.order_number || doc?.receipt_number || "—",
+    "doc.date": fmtDate(doc?.invoice_date || doc?.order_date || doc?.receipt_date),
+    "doc.due_date": fmtDate(doc?.due_date),
+    "doc.status": doc?.payment_status
+      ? `${String(doc.approval_status || "").toUpperCase()} / ${String(doc.payment_status).toUpperCase()}`
+      : String(doc?.status || "—"),
+    "doc.reference": doc?.customer_reference_number || doc?.reference_number || "—",
+
+    "totals.subtotal": `LKR ${fmtMoney(doc?.subtotal_amount)}`,
+    "totals.discount": `LKR ${fmtMoney(doc?.discount_amount)}`,
+    "totals.tax": `LKR ${fmtMoney(doc?.tax_amount)}`,
+    "totals.grand_total": `LKR ${fmtMoney(doc?.total_amount ?? doc?.received_amount)}`,
+    "totals.paid": `LKR ${fmtMoney(doc?.paid_amount)}`,
+    "totals.balance": `LKR ${fmtMoney(doc?.balance_amount)}`,
+  };
+
+  const rawLines =
+    doc?.lines || doc?.sales_invoice_lines || doc?.order_lines || doc?.items || [];
+
+  const lineItems: MergedLineRow[] = rawLines.map((line: any, idx: number) => ({
+    line_no: String(idx + 1),
+    product_code: line?.product?.product_code || line?.product_code || "—",
+    product_name:
+      line?.product?.product_name || line?.product_name || line?.description || "Item",
+    quantity: String(line?.quantity ?? 0),
+    unit_price: fmtMoney(line?.unit_price),
+    discount_amount: fmtMoney(line?.discount_amount),
+    tax_amount: fmtMoney(line?.tax_amount),
+    line_total: fmtMoney(line?.line_total),
+  }));
+
+  return { mergeData, lineItems };
+}
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -151,9 +236,10 @@ export function mergeTemplateVariables(
   html: string,
   data: Record<string, string> = DEFAULT_SAMPLE_MERGE_DATA
 ): string {
-  return html.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (match, key) => {
+  const safeHtml = typeof html === "string" ? html : "";
+  return safeHtml.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (match, key) => {
     if (key in data) {
-      return escapeHtml(data[key]);
+      return escapeHtml(String(data[key] ?? ""));
     }
     return match;
   });

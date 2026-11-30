@@ -30,12 +30,13 @@ import {
   type CanvasBlock,
   type CanvasBlockType,
   type CanvasSchema,
-  DEFAULT_SAMPLE_MERGE_DATA,
   MERGE_VARIABLE_GROUPS,
+  buildDocumentMergeContext,
   createDefaultCanvasSchema,
   getPageDimensions,
   mergeTemplateVariables,
 } from "./PrintCanvasTypes";
+import { invoiceCenterApi } from "../../../api/invoiceCenterApi";
 import { InlineWordTextBlock, WordFormattingRibbon } from "./WordRichTextEditor";
 import { documentTypes, paperSizes, themePresets } from "./printFormatDefaults";
 import { confirmAction, notifyInfo, notifySuccess } from "../../../utils/alerts";
@@ -96,18 +97,39 @@ export const PrintCanvasStudio: React.FC<PrintCanvasStudioProps> = ({
   const [zoom, setZoom] = useState<number>(0.72);
   const [showGrid, setShowGrid] = useState<boolean>(false);
   const [previewMerged, setPreviewMerged] = useState<boolean>(true);
+  const [createdInvoices, setCreatedInvoices] = useState<any[]>([]);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>("");
+  const [activeInvoiceDoc, setActiveInvoiceDoc] = useState<any | null>(null);
 
-  const liveMergeData = useMemo<Record<string, string>>(
-    () => ({
-      ...DEFAULT_SAMPLE_MERGE_DATA,
-      "company.name":
-        company?.company_name || company?.legal_name || DEFAULT_SAMPLE_MERGE_DATA["company.name"],
-      "company.branch": branch?.branch_name || DEFAULT_SAMPLE_MERGE_DATA["company.branch"],
-      "company.phone": company?.company_phone || company?.phone || DEFAULT_SAMPLE_MERGE_DATA["company.phone"],
-      "company.email": company?.company_email || company?.email || DEFAULT_SAMPLE_MERGE_DATA["company.email"],
-      "company.tax_id": company?.tax_number || company?.registration_number || DEFAULT_SAMPLE_MERGE_DATA["company.tax_id"],
-    }),
-    [company, branch]
+  useEffect(() => {
+    invoiceCenterApi
+      .getSalesInvoices({ limit: 15 })
+      .then((res) => {
+        const list = res.data?.data?.items || res.data?.data || [];
+        if (Array.isArray(list) && list.length > 0) {
+          setCreatedInvoices(list);
+          setSelectedInvoiceId(String(list[0].id));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!selectedInvoiceId) {
+      setActiveInvoiceDoc(null);
+      return;
+    }
+    invoiceCenterApi
+      .getSalesInvoiceById(selectedInvoiceId)
+      .then((res) => {
+        setActiveInvoiceDoc(res.data?.data || res.data || null);
+      })
+      .catch(() => {});
+  }, [selectedInvoiceId]);
+
+  const { mergeData: liveMergeData, lineItems: liveLineItems } = useMemo(
+    () => buildDocumentMergeContext(activeInvoiceDoc, company, branch),
+    [activeInvoiceDoc, company, branch]
   );
 
   const dragStateRef = useRef<{
@@ -534,22 +556,18 @@ export const PrintCanvasStudio: React.FC<PrintCanvasStudioProps> = ({
               </tr>
             </thead>
             <tbody>
-              {[
-                {
-                  line_no: "1",
-                  product_name: "Amoxicillin 500mg Capsules (Box of 100)",
-                  quantity: "10",
-                  unit_price: "4,500.00",
-                  line_total: "45,000.00",
-                },
-                {
-                  line_no: "2",
-                  product_name: "Paracetamol 500mg Tablets (Carton)",
-                  quantity: "25",
-                  unit_price: "4,000.00",
-                  line_total: "100,000.00",
-                },
-              ].map((row, rIdx) => (
+              {(liveLineItems.length > 0
+                ? liveLineItems
+                : [
+                    {
+                      line_no: "—",
+                      product_name: "No created invoice lines available",
+                      quantity: "0",
+                      unit_price: "0.00",
+                      line_total: "0.00",
+                    },
+                  ]
+              ).map((row, rIdx) => (
                 <tr key={rIdx} className="border-b border-slate-200/80">
                   {(block.columns || []).map((col) => (
                     <td
@@ -675,6 +693,23 @@ export const PrintCanvasStudio: React.FC<PrintCanvasStudioProps> = ({
                 {dt.label}
               </option>
             ))}
+          </select>
+
+          <select
+            value={selectedInvoiceId}
+            onChange={(e) => setSelectedInvoiceId(e.target.value)}
+            className="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-indigo-700 focus:outline-none focus:border-indigo-500 max-w-[210px] truncate"
+            title="Select Created Invoice for Preview & Print"
+          >
+            {createdInvoices.length === 0 ? (
+              <option value="">No created invoices</option>
+            ) : (
+              createdInvoices.map((inv) => (
+                <option key={inv.id} value={String(inv.id)}>
+                  {inv.invoice_number} — {inv.customer?.customer_name || "Customer"}
+                </option>
+              ))
+            )}
           </select>
         </div>
 
