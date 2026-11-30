@@ -97,8 +97,8 @@ const LoginPage = () => {
 
   return (
     <div className="fixed inset-0 flex w-full h-screen bg-[#E8EFF6] text-slate-800 z-50 overflow-hidden select-none">
-      {/* LEFT PANEL — Editorial Showcase */}
-      <div className="hidden lg:flex lg:w-[42%] relative flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F3F7FB] via-[#EAF1F8] to-[#DCE7F2]">
+      {/* LEFT PANEL — Symmetrical 50% Editorial Showcase */}
+      <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-between overflow-hidden bg-gradient-to-b from-[#F3F7FB] via-[#EAF1F8] to-[#DCE7F2]">
         {/* Architectural / Enterprise Skyline Backdrop blended at bottom */}
         <div
           className="absolute inset-x-0 bottom-0 h-[55%] bg-cover bg-bottom opacity-80 pointer-events-none"
@@ -155,43 +155,55 @@ const LoginPage = () => {
         </div>
       </div>
 
-      {/* RIGHT PANEL — Clean Alabaster Login Workspace */}
-      <div className="flex-1 relative bg-[#FAF9F6] lg:rounded-l-[32px] lg:-ml-6 shadow-[-12px_0_40px_rgba(15,23,42,0.08)] flex flex-col justify-between overflow-y-auto px-6 sm:px-12 lg:px-16 py-8">
-        {/* Subtle Geometric Watermark */}
-        <svg
-          className="pointer-events-none absolute right-0 top-0 h-80 w-80 opacity-[0.045] text-[#0A1E40]"
-          viewBox="0 0 200 200"
-          fill="none"
+      {/* RIGHT PANEL — Symmetrical 50% Alabaster Login Workspace */}
+      <div className="flex-1 lg:w-1/2 relative bg-[#FAF9F6] lg:rounded-l-[32px] lg:-ml-7 shadow-[-16px_0_48px_rgba(15,23,42,0.08)] flex flex-col justify-between overflow-y-auto px-8 sm:px-12 lg:px-16 py-8">
+        {/* Repeating Hexagon Honeycomb Pattern Overlay */}
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{
+            maskImage:
+              "radial-gradient(circle at 88% 22%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 42%, transparent 72%)",
+            WebkitMaskImage:
+              "radial-gradient(circle at 88% 22%, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 42%, transparent 72%)",
+          }}
         >
-          <path
-            d="M100 10L178 55V145L100 190L22 145V55L100 10Z"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M100 40L152 70V130L100 160L48 130V70L100 40Z"
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-        </svg>
+          <svg className="h-full w-full text-[#C5B9A5]/35" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern
+                id="hex-honeycomb"
+                width="56"
+                height="96"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M28 0L56 16V48L28 64L0 48V16L28 0ZM28 64L56 80V112L28 128L0 112V80L28 64ZM56 48L84 64V96L56 112L28 96V64L56 48ZM0 48L28 64V96L0 112L-28 96V64L0 48Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#hex-honeycomb)" />
+          </svg>
+        </div>
 
         {/* Top Spacer (No Language Selector) */}
-        <div className="h-4 shrink-0" />
+        <div className="h-6 shrink-0" />
 
-        {/* Centered Login Form */}
+        {/* Centered Symmetrical Login Form */}
         <div className="w-full max-w-[380px] mx-auto my-auto py-6 relative z-10">
           <div className="text-center space-y-2 mb-7">
-            <div className="flex justify-center mb-4 lg:hidden">
+            <div className="flex justify-center mb-3 lg:hidden">
               <BrandHexEmblem className="h-11 w-11" />
             </div>
-            <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#0A1E40]">
+            <h2 className="font-serif text-[32px] font-semibold tracking-tight text-[#0A1E40]">
               Welcome back
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-[13.5px] text-slate-500">
               Sign in to access your enterprise workspace
             </p>
-            <div className="hidden lg:flex justify-center pt-3">
-              <BrandHexEmblem className="h-11 w-11" />
+            <div className="hidden lg:flex justify-center pt-3.5">
+              <BrandHexEmblem className="h-11 w-11 drop-shadow-xs" />
             </div>
           </div>
 
@@ -298,8 +310,8 @@ const LoginPage = () => {
           </form>
         </div>
 
-        {/* Bottom 4-Column Highlights + Footer */}
-        <div className="w-full max-w-2xl mx-auto pt-4 relative z-10">
+        {/* Bottom 4-Column Highlights + Footer (Symmetrical Alignment) */}
+        <div className="w-full max-w-[560px] mx-auto pt-4 relative z-10">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-5 border-b border-slate-200/80 text-[11px]">
             <div>
               <p className="font-bold text-[#0A1E40]">Inventory &amp; WMS</p>
