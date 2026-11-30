@@ -17,6 +17,7 @@ services:
 
     networks:
       - pharma-network
+      - shared-network
 
 
   # 2. Go Backend
@@ -60,7 +61,7 @@ services:
       SKIP_MIGRATIONS: "true"
 
       # CORS
-      CORS_ALLOWED_ORIGINS: "https://erp.pixandco.lk,http://erp.pixandco.lk,http://50.6.230.198:8081,http://50.6.230.198:8080"
+      CORS_ALLOWED_ORIGINS: "https://reg-erp.pixandco.lk,http://reg-erp.pixandco.lk,http://172.255.210.203:8081,http://172.255.210.203,https://erp.pixandco.lk,http://erp.pixandco.lk"
 
     depends_on:
       - redis
@@ -69,7 +70,7 @@ services:
 
     networks:
       - pharma-network
-      - shared-services
+      - shared-network
 
 
   # 3. Redis - ERP specific
@@ -95,5 +96,5 @@ networks:
   pharma-network:
     driver: bridge
 
-  shared-services:
+  shared-network:
     external: true
