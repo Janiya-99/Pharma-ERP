@@ -94,7 +94,7 @@ jobs:
           command_timeout: 30m
           script: |
             echo "🚀 Starting Deployment on $(hostname)..."
-            cd /srv/apps/pharma-erp
+            cd /opt/apps/pharma-erp
             
             # Fetch latest commit from main
             git fetch origin main
